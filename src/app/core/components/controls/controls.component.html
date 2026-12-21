@@ -50,6 +50,7 @@
         color="primary"
         disableRipple
         mat-raised-button
+        type="button"
         (click)="refreshClickHandler()"
       >
         <fa-icon [icon]="['fas', 'sync-alt']" />Vernieuwen
@@ -62,6 +63,7 @@
         data-clipboard-action="copy"
         disableRipple
         mat-raised-button
+        type="button"
         [attr.data-clipboard-text]="ogm()?.number"
         (click)="copyNumberClickHandler()"
       >
@@ -75,6 +77,7 @@
         data-clipboard-action="copy"
         disableRipple
         mat-raised-button
+        type="button"
         [attr.data-clipboard-text]="ogm()?.numberFormat"
         (click)="copyOgmClickHandler()"
       >

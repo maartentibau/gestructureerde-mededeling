@@ -10,7 +10,7 @@ import { type Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { ScreenService } from '../../services/screen.service';
-import { type MainNavigation, type NavigationEntity, NavigationLabel } from './navigation.model';
+import { type MainNavigation, type NavigationEntity, type NavigationLabel } from './navigation.model';
 
 export const APP_NAVIGATION: NavigationEntity[] = [
   {
@@ -35,15 +35,7 @@ export const APP_NAVIGATION: NavigationEntity[] = [
 
 @Component({
   selector: 'ogm-navigation',
-  imports: [
-    MatToolbarModule,
-    MatButtonModule,
-    AsyncPipe,
-    FontAwesomeModule,
-    MatButtonModule,
-    RouterLink,
-    RouterLinkActive,
-  ],
+  imports: [MatToolbarModule, MatButtonModule, AsyncPipe, FontAwesomeModule, RouterLink, RouterLinkActive],
   templateUrl: './navigation.component.html',
   styleUrl: './navigation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,8 +52,9 @@ export class NavigationComponent {
     this.isSmallScreen$ = this.#screenService
       .observerBreakpoints()
       .pipe(
-        map((breakpoints: Record<string, boolean>) =>
-          Boolean(breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small]),
+        map(
+          (breakpoints: Partial<Record<string, boolean>>) =>
+            breakpoints[Breakpoints.XSmall] === true || breakpoints[Breakpoints.Small] === true,
         ),
       );
 
@@ -69,8 +62,8 @@ export class NavigationComponent {
       map((breakpoints: Record<string, boolean>) => {
         const labelSize: NavigationLabel =
           breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small] || breakpoints[Breakpoints.Medium]
-            ? NavigationLabel.Short
-            : NavigationLabel.Long;
+            ? 'short'
+            : 'long';
 
         return APP_NAVIGATION.map((navigation: NavigationEntity) => ({
           ...navigation,

@@ -11,7 +11,7 @@ import { TestScheduler } from 'rxjs/testing';
 
 import { ScreenService } from '../../services/screen.service';
 import { APP_NAVIGATION, NavigationComponent } from './navigation.component';
-import { type NavigationEntity, NavigationLabel } from './navigation.model';
+import { type NavigationEntity, type NavigationLabel } from './navigation.model';
 
 @Component({
   selector: 'fa-icon',
@@ -74,13 +74,15 @@ describe('NavigationComponent', () => {
   });
 
   describe('navigation$', () => {
-    [
-      { breakpoint: Breakpoints.XSmall, labelSize: NavigationLabel.Short },
-      { breakpoint: Breakpoints.Small, labelSize: NavigationLabel.Short },
-      { breakpoint: Breakpoints.Medium, labelSize: NavigationLabel.Short },
-      { breakpoint: Breakpoints.Large, labelSize: NavigationLabel.Long },
-      { breakpoint: Breakpoints.XLarge, labelSize: NavigationLabel.Long },
-    ].forEach(({ breakpoint, labelSize }) => {
+    (
+      [
+        { breakpoint: Breakpoints.XSmall, labelSize: 'short' },
+        { breakpoint: Breakpoints.Small, labelSize: 'short' },
+        { breakpoint: Breakpoints.Medium, labelSize: 'short' },
+        { breakpoint: Breakpoints.Large, labelSize: 'long' },
+        { breakpoint: Breakpoints.XLarge, labelSize: 'long' },
+      ] satisfies { breakpoint: string; labelSize: NavigationLabel }[]
+    ).forEach(({ breakpoint, labelSize }) => {
       it(`should use label ${labelSize} when ${breakpoint}`, () => {
         testScheduler.run(({ cold, expectObservable }) => {
           // prepare

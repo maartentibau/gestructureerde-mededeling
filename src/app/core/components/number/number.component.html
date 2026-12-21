@@ -1,6 +1,7 @@
 <div
   class="ogm"
-  [ngClass]="{ valid: isValid() === true, invalid: isValid() === false }"
+  [class.invalid]="isValid() === false"
+  [class.valid]="isValid() === true"
 >
   @for (char of ogm() | stringToArray; track $index) {
     <span>{{ char }}</span>

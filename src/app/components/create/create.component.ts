@@ -28,7 +28,7 @@ export class CreateComponent {
     this.#title.setTitle(`${DEFAULT_TITLE} - Zelf een gestructureerde mededeling maken`);
   }
 
-  handleOgmChange({ ogm }: Ogm) {
+  handleOgmChange({ ogm }: Ogm): void {
     const cleanOgm = this.#ogmService.clean(ogm ?? '');
 
     this.ogm.set(
@@ -38,16 +38,16 @@ export class CreateComponent {
     );
   }
 
-  copyNumberClickHandler(message: string) {
+  copyNumberClickHandler(message: string): void {
     this.showSnackbarMessage(message);
   }
 
-  copyOgmClickHandler(message: string) {
+  copyOgmClickHandler(message: string): void {
     this.showSnackbarMessage(message);
   }
 
-  showSnackbarMessage(message?: string) {
-    if (message) {
+  showSnackbarMessage(message?: string): void {
+    if (message !== undefined && message !== '') {
       this.#snackBar.open(message, '', {
         panelClass: 'center-clipboard-text',
         verticalPosition: 'top',
