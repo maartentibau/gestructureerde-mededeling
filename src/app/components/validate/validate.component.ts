@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 
 import { InputComponent, type Ogm } from '../../core/components/input/input.component';
@@ -9,7 +8,7 @@ import { OgmService } from '../../core/services/ogm.service';
 
 @Component({
   selector: 'ogm-validate',
-  imports: [NumberComponent, InputComponent, FormsModule],
+  imports: [NumberComponent, InputComponent],
   templateUrl: './validate.component.html',
   styleUrl: './validate.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
