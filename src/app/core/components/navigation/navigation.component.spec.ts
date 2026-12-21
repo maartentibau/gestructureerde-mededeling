@@ -1,12 +1,10 @@
 import { Breakpoints } from '@angular/cdk/layout';
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatButtonModule } from '@angular/material/button';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { provideRouter, RouterLink, RouterLinkActive } from '@angular/router';
-import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { render } from '@testing-library/angular';
+import { provideRouter } from '@angular/router';
+import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { render, type RenderResult } from '@testing-library/angular';
 import { TestScheduler } from 'rxjs/testing';
 
 import { ScreenService } from '../../services/screen.service';
@@ -115,7 +113,7 @@ describe('NavigationComponent', () => {
       ${Breakpoints.Medium} | ${'Gestructureerde Mededeling - OGM'}
       ${Breakpoints.Large}  | ${'Gestructureerde Mededeling - OGM'}
       ${Breakpoints.XLarge} | ${'Gestructureerde Mededeling - OGM'}
-    `(`should have $title with given $breakpoint`, ({ breakpoint, title }) => {
+    `(`should have $title with given $breakpoint`, ({ breakpoint, title }: { breakpoint: string; title: string }) => {
       testScheduler.run(({ cold, expectObservable }) => {
         // prepare
         const breakPoints$ = cold('a', { a: { [breakpoint]: true } });
@@ -134,11 +132,13 @@ describe('NavigationComponent', () => {
   });
 });
 
-const setup = async () => {
+async function setup(): Promise<
+  RenderResult<NavigationComponent> & { component: NavigationComponent; screenService: ScreenService }
+> {
   const renderResult = await render(NavigationComponent, {
-    componentImports: [MatToolbarModule, AsyncPipe, MatButtonModule, MockFaIconComponent, RouterLink, RouterLinkActive],
+    importOverrides: [{ replace: FontAwesomeModule, with: MockFaIconComponent }],
     providers: [
-      { provide: ScreenService, useValue: { observerBreakpoints: () => ({ pipe: vi.fn() }) } },
+      { provide: ScreenService, useValue: { observerBreakpoints: (): unknown => ({ pipe: vi.fn() }) } },
       { provide: FaIconLibrary, useValue: { addIcons: vi.fn() } },
       provideRouter([]),
     ],
@@ -151,4 +151,4 @@ const setup = async () => {
     component: renderResult.fixture.componentInstance,
     screenService,
   };
-};
+}

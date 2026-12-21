@@ -1,10 +1,9 @@
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { type ComponentFixture } from '@angular/core/testing';
-import { MatButtonModule } from '@angular/material/button';
-import { provideRouter, RouterLink } from '@angular/router';
-import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { render } from '@testing-library/angular';
+import { provideRouter } from '@angular/router';
+import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { render, type RenderResult } from '@testing-library/angular';
 
 import { ScreenService } from '../../core/services/screen.service';
 import { MainComponent } from './main.component';
@@ -41,11 +40,11 @@ describe('MainComponent', () => {
   });
 });
 
-const setup = async () => {
+async function setup(): Promise<RenderResult<MainComponent> & { component: MainComponent }> {
   const renderResult = await render(MainComponent, {
-    componentImports: [AsyncPipe, RouterLink, MockFaIconComponent, MatButtonModule],
+    importOverrides: [{ replace: FontAwesomeModule, with: MockFaIconComponent }],
     providers: [
-      { provide: ScreenService, useValue: { observerBreakpoints: () => ({ pipe: vi.fn() }) } },
+      { provide: ScreenService, useValue: { observerBreakpoints: (): unknown => ({ pipe: vi.fn() }) } },
       { provide: FaIconLibrary, useValue: { addIcons: vi.fn() } },
       provideRouter([]),
     ],
@@ -55,4 +54,4 @@ const setup = async () => {
     ...renderResult,
     component: renderResult.fixture.componentInstance,
   };
-};
+}

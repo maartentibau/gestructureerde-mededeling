@@ -1,11 +1,12 @@
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
-import { render } from '@testing-library/angular';
+import { render, type RenderResult } from '@testing-library/angular';
 
-import { type Ogm } from '../../core/components/input/input.component';
+import { InputComponent, type Ogm } from '../../core/components/input/input.component';
+import { NumberComponent } from '../../core/components/number/number.component';
 import { DEFAULT_TITLE } from '../../core/core.constants';
 import { ValidateComponent } from './validate.component';
 
@@ -52,13 +53,13 @@ describe('ValidateComponent', () => {
     it('set the correct HTML title', () => {
       // prepare
       const title: string = `${DEFAULT_TITLE} - Controleer een gestructureerde mededeling`;
-      vi.spyOn(titleService, 'setTitle');
+      const setTitle = vi.spyOn(titleService, 'setTitle');
 
       // act
       TestBed.createComponent(ValidateComponent);
 
       // check
-      expect(titleService.setTitle).toHaveBeenCalledWith(title);
+      expect(setTitle).toHaveBeenCalledWith(title);
     });
   });
 
@@ -75,8 +76,8 @@ describe('ValidateComponent', () => {
   describe('ogmInputChangeHandler', () => {
     it('should call next on ogm$ and isValid$ stream', () => {
       // prepare
-      vi.spyOn(component.ogm, 'set');
-      vi.spyOn(component.isValid, 'set');
+      const setOgm = vi.spyOn(component.ogm, 'set');
+      const setIsValid = vi.spyOn(component.isValid, 'set');
 
       const ogmInputChange: Ogm = { ogm: '12345', isValid: false };
 
@@ -84,15 +85,20 @@ describe('ValidateComponent', () => {
       component.handleOgmChange(ogmInputChange);
 
       // check
-      expect(component.ogm.set).toHaveBeenCalledWith('12345');
-      expect(component.isValid.set).toHaveBeenCalledWith(false);
+      expect(setOgm).toHaveBeenCalledWith('12345');
+      expect(setIsValid).toHaveBeenCalledWith(false);
     });
   });
 });
 
-const setup = async () => {
+async function setup(): Promise<
+  RenderResult<ValidateComponent> & { component: ValidateComponent; titleService: Title }
+> {
   const renderResult = await render(ValidateComponent, {
-    componentImports: [MockNumberComponent, MockInputComponent, AsyncPipe],
+    importOverrides: [
+      { replace: NumberComponent, with: MockNumberComponent },
+      { replace: InputComponent, with: MockInputComponent },
+    ],
     providers: [{ provide: MatSnackBar, useValue: { open: vi.fn() } }],
   });
 
@@ -103,4 +109,4 @@ const setup = async () => {
     component: renderResult.fixture.componentInstance,
     titleService,
   };
-};
+}

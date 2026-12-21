@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { type MockInstance } from 'vitest';
 
 import { OGM_EMPTY, OgmService } from './ogm.service';
 
@@ -36,9 +37,11 @@ describe('OgmService', () => {
   });
 
   describe('generate', () => {
+    let generateRandomOgm: MockInstance<OgmService['generateRandomOgm']>;
+
     describe('random OGM', () => {
       beforeEach(() => {
-        vi.spyOn(service, 'generateRandomOgm').mockReturnValueOnce('0000000097');
+        generateRandomOgm = vi.spyOn(service, 'generateRandomOgm').mockReturnValueOnce('0000000097');
       });
 
       it('should generate a full formatted valid random OGM', () => {
@@ -49,7 +52,7 @@ describe('OgmService', () => {
         const result = service.generate('', true);
 
         // check
-        expect(service.generateRandomOgm).toHaveBeenCalled();
+        expect(generateRandomOgm).toHaveBeenCalled();
         expect(result).toBe(expectedResult);
       });
 
@@ -61,14 +64,14 @@ describe('OgmService', () => {
         const result = service.generate('', false);
 
         // check
-        expect(service.generateRandomOgm).toHaveBeenCalled();
+        expect(generateRandomOgm).toHaveBeenCalled();
         expect(result).toBe(expectedResult);
       });
     });
 
     describe('OGM with a starting input', () => {
       beforeEach(() => {
-        vi.spyOn(service, 'generateRandomOgm');
+        generateRandomOgm = vi.spyOn(service, 'generateRandomOgm');
       });
 
       it('should generate a full formatted valid random OGM', () => {
@@ -79,7 +82,7 @@ describe('OgmService', () => {
         const result = service.generate('123456', true);
 
         // check
-        expect(service.generateRandomOgm).not.toHaveBeenCalled();
+        expect(generateRandomOgm).not.toHaveBeenCalled();
         expect(result).toBe(expectedResult);
       });
 
@@ -91,7 +94,7 @@ describe('OgmService', () => {
         const result = service.generate('654321', false);
 
         // check
-        expect(service.generateRandomOgm).not.toHaveBeenCalled();
+        expect(generateRandomOgm).not.toHaveBeenCalled();
         expect(result).toBe(expectedResult);
       });
     });

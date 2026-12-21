@@ -69,6 +69,19 @@ export default defineConfig([
     },
   },
   {
+    // Test doubles: a mock must keep the selector of the third-party component it replaces
+    // (fa-icon), a spec declares several small mock classes inline, and a mock may render its
+    // inputs with JsonPipe, which no-restricted-imports only bans from production code.
+    files: ['**/*.spec.ts'],
+    rules: {
+      '@angular-eslint/component-max-inline-declarations': 'off',
+      '@angular-eslint/component-selector': 'off',
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      'max-classes-per-file': 'off',
+      'no-restricted-imports': 'off',
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: { ...angularTemplateESLintRules },
