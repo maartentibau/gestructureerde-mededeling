@@ -133,14 +133,7 @@ describe('NavigationComponent', () => {
 
 const setup = async () => {
   const renderResult = await render(NavigationComponent, {
-    componentImports: [
-      MatToolbarModule,
-      AsyncPipe,
-      MatButtonModule,
-      MockFaIconComponent,
-      RouterLink,
-      RouterLinkActive,
-    ],
+    componentImports: [MatToolbarModule, AsyncPipe, MatButtonModule, MockFaIconComponent, RouterLink, RouterLinkActive],
     providers: [
       { provide: ScreenService, useValue: { observerBreakpoints: () => ({ pipe: vi.fn() }) } },
       { provide: FaIconLibrary, useValue: { addIcons: vi.fn() } },

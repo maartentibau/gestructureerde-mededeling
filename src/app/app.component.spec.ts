@@ -49,14 +49,7 @@ describe('AppComponent', () => {
 
 const setup = async () => {
   const renderResult = await render(AppComponent, {
-    componentImports: [
-      MockNavigationComponent,
-      RouterLink,
-      MatCardModule,
-      MockFaIconComponent,
-      NgStyle,
-      RouterOutlet,
-    ],
+    componentImports: [MockNavigationComponent, RouterLink, MatCardModule, MockFaIconComponent, NgStyle, RouterOutlet],
     providers: [
       { provide: FaConfig, useValue: { fixedWidth: null } },
       { provide: FaIconLibrary, useValue: { addIcons: vi.fn() } },

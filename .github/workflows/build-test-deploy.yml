@@ -2,7 +2,7 @@ name: build-test-deploy
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ['main']
 
 jobs:
   build-test-deploy:
@@ -35,12 +35,12 @@ jobs:
         if: success()
         run: pnpm run build:prod
 
-#      - name: Upload Codecov
-#        if: success()
-#        uses: codecov/codecov-action@v3
-#        with:
-#          files: ./coverage/lcov.info
-#          flags: unittests
+      #      - name: Upload Codecov
+      #        if: success()
+      #        uses: codecov/codecov-action@v3
+      #        with:
+      #          files: ./coverage/lcov.info
+      #          flags: unittests
 
       - name: Deploy
         if: success()
@@ -49,7 +49,7 @@ jobs:
           publish-dir: './dist/gestructureerde-mededeling/browser'
           production-branch: main
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: "Deploy from GitHub Actions"
+          deploy-message: 'Deploy from GitHub Actions'
           enable-pull-request-comment: false
           enable-commit-comment: true
           overwrites-pull-request-comment: true

@@ -1,6 +1,11 @@
 @if (isSmallScreen$ | async) {
   <div class="shortcuts">
-    <a mat-fab disableRipple color="primary" [routerLink]="['/create']" title="Maak uw eigen gestructureerde mededeling"
+    <a
+      mat-fab
+      disableRipple
+      color="primary"
+      [routerLink]="['/create']"
+      title="Maak uw eigen gestructureerde mededeling"
       ><fa-icon [icon]="['fas', 'star']"></fa-icon
     ></a>
 
@@ -41,7 +46,11 @@
       ><fa-icon [icon]="['fas', 'cog']"></fa-icon>Genereer Mededeling</a
     >
 
-    <a mat-raised-button disableRipple [routerLink]="['/validate']" title="Controleer een gestructureerde mededeling"
+    <a
+      mat-raised-button
+      disableRipple
+      [routerLink]="['/validate']"
+      title="Controleer een gestructureerde mededeling"
       ><fa-icon [icon]="['fas', 'check-circle']"></fa-icon>Controleer Mededeling</a
     >
   </div>
