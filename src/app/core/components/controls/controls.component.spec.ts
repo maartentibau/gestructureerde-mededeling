@@ -1,10 +1,9 @@
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatButtonModule } from '@angular/material/button';
 import { Title } from '@angular/platform-browser';
-import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { render } from '@testing-library/angular';
+import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { render, type RenderResult } from '@testing-library/angular';
 
 import { ScreenService } from '../../services/screen.service';
 import { ControlsComponent } from './controls.component';
@@ -43,26 +42,26 @@ describe('ControlsComponent', () => {
   describe('ngOnDestroy', () => {
     it('should call destroy method', () => {
       // prepare
-      vi.spyOn(component.clipboard, 'destroy');
+      const destroy = vi.spyOn(component.clipboard, 'destroy');
 
       // act
       component.ngOnDestroy();
 
       // check
-      expect(component.clipboard.destroy).toHaveBeenCalled();
+      expect(destroy).toHaveBeenCalled();
     });
   });
 
   describe('refreshClickHandler', () => {
     it('should emit refreshClick', () => {
       // prepare
-      vi.spyOn(component.refreshClick, 'emit');
+      const emit = vi.spyOn(component.refreshClick, 'emit');
 
       // act
       component.refreshClickHandler();
 
       // check
-      expect(component.refreshClick.emit).toHaveBeenCalled();
+      expect(emit).toHaveBeenCalled();
     });
   });
 
@@ -70,13 +69,13 @@ describe('ControlsComponent', () => {
     it('should emit refreshClick', () => {
       // prepare
       const message: string = 'Nummer gekopieerd naar klembord';
-      vi.spyOn(component.copyNumberClick, 'emit');
+      const emit = vi.spyOn(component.copyNumberClick, 'emit');
 
       // act
       component.copyNumberClickHandler();
 
       // check
-      expect(component.copyNumberClick.emit).toHaveBeenCalledWith(message);
+      expect(emit).toHaveBeenCalledWith(message);
     });
   });
 
@@ -84,22 +83,24 @@ describe('ControlsComponent', () => {
     it('should emit refreshClick', () => {
       // prepare
       const message: string = 'Mededeling gekopieerd naar klembord';
-      vi.spyOn(component.copyOgmClick, 'emit');
+      const emit = vi.spyOn(component.copyOgmClick, 'emit');
 
       // act
       component.copyOgmClickHandler();
 
       // check
-      expect(component.copyOgmClick.emit).toHaveBeenCalledWith(message);
+      expect(emit).toHaveBeenCalledWith(message);
     });
   });
 });
 
-const setup = async () => {
+async function setup(): Promise<
+  RenderResult<ControlsComponent> & { component: ControlsComponent; titleService: Title }
+> {
   const renderResult = await render(ControlsComponent, {
-    componentImports: [AsyncPipe, MatButtonModule, MockFaIconComponent],
+    importOverrides: [{ replace: FontAwesomeModule, with: MockFaIconComponent }],
     providers: [
-      { provide: ScreenService, useValue: { observerBreakpoints: () => ({ pipe: vi.fn() }) } },
+      { provide: ScreenService, useValue: { observerBreakpoints: (): unknown => ({ pipe: vi.fn() }) } },
       { provide: FaIconLibrary, useValue: { addIcons: vi.fn() } },
     ],
   });
@@ -111,4 +112,4 @@ const setup = async () => {
     component: renderResult.fixture.componentInstance,
     titleService,
   };
-};
+}

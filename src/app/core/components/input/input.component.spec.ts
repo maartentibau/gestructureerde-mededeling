@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, type RenderResult, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { type MockInstance } from 'vitest';
 
 import { OgmService } from '../../services/ogm.service';
 import { InputComponent, type Ogm } from './input.component';
@@ -61,13 +62,18 @@ describe('InputComponent', () => {
     let ogmService: OgmService;
     let inputElement: HTMLElement;
 
+    let generate: MockInstance<OgmService['generate']>;
+    let clean: MockInstance<OgmService['clean']>;
+    let validate: MockInstance<OgmService['validate']>;
+    let setOgm: MockInstance<InputComponent['ogm']['set']>;
+
     describe('without validation', () => {
       beforeEach(async () => {
         ({ component, ogmService } = await setup({ validate: false }));
 
-        vi.spyOn(ogmService, 'generate');
-        vi.spyOn(ogmService, 'clean');
-        vi.spyOn(component.ogm, 'set');
+        generate = vi.spyOn(ogmService, 'generate');
+        clean = vi.spyOn(ogmService, 'clean');
+        setOgm = vi.spyOn(component.ogm, 'set');
 
         inputElement = screen.getByTestId('ogm-input');
       });
@@ -81,9 +87,9 @@ describe('InputComponent', () => {
           await userEvent.type(inputElement, ogmInput);
 
           // check
-          expect(ogmService.generate).not.toHaveBeenCalled();
-          expect(ogmService.clean).toHaveBeenLastCalledWith('$');
-          expect(component.ogm.set).not.toHaveBeenCalled();
+          expect(generate).not.toHaveBeenCalled();
+          expect(clean).toHaveBeenLastCalledWith('$');
+          expect(setOgm).not.toHaveBeenCalled();
         });
       });
 
@@ -92,16 +98,16 @@ describe('InputComponent', () => {
         const ogmInput: string = '12345';
         const expectedOgmInputChange: Ogm = { ogm: '+++123/4500/00012+++', isValid: null };
 
-        vi.spyOn(ogmService, 'validate');
+        validate = vi.spyOn(ogmService, 'validate');
 
         // act
         await userEvent.type(inputElement, ogmInput);
 
         // check
-        expect(ogmService.generate).toHaveBeenCalledWith(ogmInput, true);
-        expect(ogmService.clean).not.toHaveBeenCalled();
-        expect(ogmService.validate).not.toHaveBeenCalled();
-        expect(component.ogm.set).toHaveBeenLastCalledWith(expectedOgmInputChange);
+        expect(generate).toHaveBeenCalledWith(ogmInput, true);
+        expect(clean).not.toHaveBeenCalled();
+        expect(validate).not.toHaveBeenCalled();
+        expect(setOgm).toHaveBeenLastCalledWith(expectedOgmInputChange);
       });
     });
 
@@ -109,10 +115,10 @@ describe('InputComponent', () => {
       beforeEach(async () => {
         ({ component, ogmService } = await setup({ validate: true }));
 
-        vi.spyOn(ogmService, 'generate');
-        vi.spyOn(ogmService, 'clean');
-        vi.spyOn(ogmService, 'validate');
-        vi.spyOn(component.ogm, 'set');
+        generate = vi.spyOn(ogmService, 'generate');
+        clean = vi.spyOn(ogmService, 'clean');
+        validate = vi.spyOn(ogmService, 'validate');
+        setOgm = vi.spyOn(component.ogm, 'set');
 
         inputElement = screen.getByTestId('ogm-input');
       });
@@ -127,10 +133,10 @@ describe('InputComponent', () => {
         await userEvent.type(inputElement, ogmInput);
 
         // check
-        expect(ogmService.generate).not.toHaveBeenCalledWith();
-        expect(ogmService.clean).toHaveBeenCalled();
-        expect(ogmService.validate).not.toHaveBeenCalled();
-        expect(component.ogm.set).toHaveBeenLastCalledWith(expectedOgmInputChange);
+        expect(generate).not.toHaveBeenCalledWith();
+        expect(clean).toHaveBeenCalled();
+        expect(validate).not.toHaveBeenCalled();
+        expect(setOgm).toHaveBeenLastCalledWith(expectedOgmInputChange);
       });
 
       it('should emit a formatted OGM and run validation and mark the OGM as invalid', async () => {
@@ -143,10 +149,10 @@ describe('InputComponent', () => {
         await userEvent.type(inputElement, ogmInput);
 
         // check
-        expect(ogmService.generate).not.toHaveBeenCalledWith();
-        expect(ogmService.clean).toHaveBeenCalled();
-        expect(ogmService.validate).toHaveBeenCalled();
-        expect(component.ogm.set).toHaveBeenLastCalledWith(expectedOgmInputChange);
+        expect(generate).not.toHaveBeenCalledWith();
+        expect(clean).toHaveBeenCalled();
+        expect(validate).toHaveBeenCalled();
+        expect(setOgm).toHaveBeenLastCalledWith(expectedOgmInputChange);
       });
 
       it('should emit a formatted OGM and run validation and mark the OGM as valid', async () => {
@@ -159,21 +165,21 @@ describe('InputComponent', () => {
         await userEvent.type(inputElement, ogmInput);
 
         // check
-        expect(ogmService.generate).not.toHaveBeenCalledWith();
-        expect(ogmService.clean).toHaveBeenCalled();
-        expect(ogmService.validate).toHaveBeenCalledWith(ogmInput);
-        expect(component.ogm.set).toHaveBeenLastCalledWith(expectedOgmInputChange);
+        expect(generate).not.toHaveBeenCalledWith();
+        expect(clean).toHaveBeenCalled();
+        expect(validate).toHaveBeenCalledWith(ogmInput);
+        expect(setOgm).toHaveBeenLastCalledWith(expectedOgmInputChange);
       });
     });
   });
 });
 
-const setup = async (
+async function setup(
   { validate, placeholderMessage }: { validate?: boolean; placeholderMessage?: string } = {
     validate: false,
     placeholderMessage: '',
   },
-) => {
+): Promise<RenderResult<InputComponent> & { component: InputComponent; ogmService: OgmService }> {
   const f = new OgmService();
   vi.spyOn(f, 'init');
 
@@ -189,4 +195,4 @@ const setup = async (
     component: renderResult.fixture.componentInstance,
     ogmService,
   };
-};
+}
