@@ -39,6 +39,57 @@ describe('ControlsComponent', () => {
     });
   });
 
+  describe('buttons', () => {
+    it('should have no buttons when no input is set', () => {
+      expect(component.buttons()).toEqual([]);
+    });
+
+    it('should list the enabled buttons in a fixed order', () => {
+      // prepare
+      fixture.componentRef.setInput('copyOgm', true);
+      fixture.componentRef.setInput('refresh', true);
+      fixture.componentRef.setInput('copyNumber', true);
+
+      // check
+      expect(component.buttons().map(({ id }) => id)).toEqual(['refresh', 'copy-number', 'copy-ogm']);
+    });
+
+    it('should give only the copy buttons the clipboard text of the ogm', () => {
+      // prepare
+      fixture.componentRef.setInput('refresh', true);
+      fixture.componentRef.setInput('copyNumber', true);
+      fixture.componentRef.setInput('copyOgm', true);
+      fixture.componentRef.setInput('ogm', { number: '123456789002', numberFormat: '+++123/4567/89002+++' });
+
+      // check
+      expect(component.buttons().map(({ copy, clipboardText }) => ({ copy, clipboardText }))).toEqual([
+        { copy: false, clipboardText: null },
+        { copy: true, clipboardText: '123456789002' },
+        { copy: true, clipboardText: '+++123/4567/89002+++' },
+      ]);
+    });
+
+    it('should call the matching handler when a button is clicked', () => {
+      // prepare
+      fixture.componentRef.setInput('refresh', true);
+      fixture.componentRef.setInput('copyNumber', true);
+      fixture.componentRef.setInput('copyOgm', true);
+      const refreshEmit = vi.spyOn(component.refreshClick, 'emit');
+      const copyNumberEmit = vi.spyOn(component.copyNumberClick, 'emit');
+      const copyOgmEmit = vi.spyOn(component.copyOgmClick, 'emit');
+
+      // act
+      component.buttons().forEach((button) => {
+        button.click();
+      });
+
+      // check
+      expect(refreshEmit).toHaveBeenCalledOnce();
+      expect(copyNumberEmit).toHaveBeenCalledWith('Nummer gekopieerd naar klembord');
+      expect(copyOgmEmit).toHaveBeenCalledWith('Mededeling gekopieerd naar klembord');
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should call destroy method', () => {
       // prepare
