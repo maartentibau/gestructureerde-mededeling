@@ -1,88 +1,37 @@
-@if (isSmallScreen$ | async) {
-  <div class="controls">
-    @if (refresh()) {
+@let isSmallScreen = isSmallScreen$ | async;
+
+<div
+  class="controls"
+  [class.large]="!isSmallScreen"
+>
+  @for (button of buttons(); track button.id) {
+    @if (isSmallScreen) {
       <button
         color="primary"
         disableRipple
         mat-fab
-        title="Verniewen"
         type="button"
-        (click)="refreshClickHandler()"
+        [attr.data-clipboard-action]="button.copy ? 'copy' : null"
+        [attr.data-clipboard-text]="button.clipboardText"
+        [class.ogm-copy]="button.copy"
+        [title]="button.label"
+        (click)="button.click()"
       >
-        <fa-icon [icon]="['fas', 'sync-alt']" />
+        <fa-icon [icon]="button.icon" />
       </button>
-    }
-    @if (copyNumber()) {
-      <button
-        class="ogm-copy"
-        color="primary"
-        data-clipboard-action="copy"
-        disableRipple
-        mat-fab
-        title="Kopieer nummer"
-        type="button"
-        [attr.data-clipboard-text]="ogm()?.number"
-        (click)="copyNumberClickHandler()"
-      >
-        <fa-icon [icon]="['fas', 'comment-dots']" />
-      </button>
-    }
-    @if (copyOgm()) {
-      <button
-        class="ogm-copy"
-        color="primary"
-        data-clipboard-action="copy"
-        disableRipple
-        mat-fab
-        title="Kopieer mededeling"
-        type="button"
-        [attr.data-clipboard-text]="ogm()?.numberFormat"
-        (click)="copyOgmClickHandler()"
-      >
-        <fa-icon [icon]="['fas', 'money-check']" />
-      </button>
-    }
-  </div>
-} @else {
-  <div class="controls large">
-    @if (refresh()) {
+    } @else {
       <button
         color="primary"
         disableRipple
         mat-raised-button
         type="button"
-        (click)="refreshClickHandler()"
+        [attr.data-clipboard-action]="button.copy ? 'copy' : null"
+        [attr.data-clipboard-text]="button.clipboardText"
+        [class.ogm-copy]="button.copy"
+        (click)="button.click()"
       >
-        <fa-icon [icon]="['fas', 'sync-alt']" />Vernieuwen
+        <fa-icon [icon]="button.icon" />{{ button.label }}
       </button>
     }
-    @if (copyNumber()) {
-      <button
-        class="ogm-copy"
-        color="primary"
-        data-clipboard-action="copy"
-        disableRipple
-        mat-raised-button
-        type="button"
-        [attr.data-clipboard-text]="ogm()?.number"
-        (click)="copyNumberClickHandler()"
-      >
-        <fa-icon [icon]="['fas', 'comment-dots']" />Kopieer nummer
-      </button>
-    }
-    @if (copyOgm()) {
-      <button
-        class="ogm-copy"
-        color="primary"
-        data-clipboard-action="copy"
-        disableRipple
-        mat-raised-button
-        type="button"
-        [attr.data-clipboard-text]="ogm()?.numberFormat"
-        (click)="copyOgmClickHandler()"
-      >
-        <fa-icon [icon]="['fas', 'money-check']" />Kopieer mededeling
-      </button>
-    }
-  </div>
-}
+  }
+</div>
