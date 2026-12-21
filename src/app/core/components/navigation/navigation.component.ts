@@ -1,6 +1,6 @@
 import { Breakpoints } from '@angular/cdk/layout';
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -52,11 +52,11 @@ export class NavigationComponent {
   readonly isSmallScreen$: Observable<boolean>;
   readonly appTitle$: Observable<string>;
 
-  constructor(
-    private screenService: ScreenService,
-    private faIconLibrary: FaIconLibrary,
-  ) {
-    this.isSmallScreen$ = this.screenService
+  readonly #screenService: ScreenService = inject(ScreenService);
+  readonly #faIconLibrary: FaIconLibrary = inject(FaIconLibrary);
+
+  constructor() {
+    this.isSmallScreen$ = this.#screenService
       .observerBreakpoints()
       .pipe(
         map((breakpoints: { [key: string]: boolean }) =>
@@ -64,7 +64,7 @@ export class NavigationComponent {
         ),
       );
 
-    this.navigation$ = this.screenService.observerBreakpoints().pipe(
+    this.navigation$ = this.#screenService.observerBreakpoints().pipe(
       map((breakpoints: { [key: string]: boolean }) => {
         const labelSize: NavigationLabel =
           breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small] || breakpoints[Breakpoints.Medium]
@@ -78,7 +78,7 @@ export class NavigationComponent {
       }),
     );
 
-    this.appTitle$ = this.screenService
+    this.appTitle$ = this.#screenService
       .observerBreakpoints()
       .pipe(
         map((breakpoints: { [key: string]: boolean }) =>
@@ -86,6 +86,6 @@ export class NavigationComponent {
         ),
       );
 
-    this.faIconLibrary.addIcons(faCheckCircle, faCog, faStar);
+    this.#faIconLibrary.addIcons(faCheckCircle, faCog, faStar);
   }
 }
