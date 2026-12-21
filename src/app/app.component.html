@@ -1,7 +1,7 @@
-<ogm-navigation></ogm-navigation>
+<ogm-navigation />
 <div class="main">
   <div class="content">
-    <router-outlet></router-outlet>
+    <router-outlet />
     <mat-card class="wiki">
       <mat-card-content>
         <p>
@@ -24,9 +24,9 @@
           Bron:
           <a
             href="https://nl.wikipedia.org/wiki/Gestructureerde_mededeling"
+            rel="noopener noreferrer"
             target="_blank"
             title="Source reference"
-            rel="noopener noreferrer"
             >[wikipedia]</a
           >
         </p>
@@ -39,38 +39,38 @@
       <fa-icon
         [icon]="['fas', 'heart']"
         [ngStyle]="{ color: 'red' }"
-      ></fa-icon>
+      />
       by
       <a
-        href="https://x.com/maartentibau"
-        target="_blank"
-        rel="noopener noreferrer"
         aria-label="Head over to my profile on X (Twitter)"
+        href="https://x.com/maartentibau"
+        rel="noopener noreferrer"
+        target="_blank"
         >Maarten Tibau</a
       >
       <span>&bull;</span>
       <a
-        href="https://www.buymeacoffee.com/maartentibau"
-        target="_blank"
-        rel="noopener noreferrer"
         aria-label="Buy me a coffee if you like to support me"
+        href="https://www.buymeacoffee.com/maartentibau"
+        rel="noopener noreferrer"
+        target="_blank"
         ><img
           alt="Buy me a coffee logo"
-          src="assets/images/buy-me-a-coffee.svg"
           height="13"
+          src="assets/images/buy-me-a-coffee.svg"
         />
         Buy me a coffee</a
       >
       <span>&bull;</span> Source code on
       <a
-        href="https://github.com/maartentibau/gestructureerde-mededeling"
-        target="_blank"
-        rel="noopener noreferrer"
         aria-label="You can find the source code of this project on Github"
+        href="https://github.com/maartentibau/gestructureerde-mededeling"
+        rel="noopener noreferrer"
+        target="_blank"
         ><fa-icon
           [icon]="['fab', 'github']"
           [ngStyle]="{ color: 'black' }"
-        ></fa-icon>
+        />
         GitHub</a
       >
     </small>

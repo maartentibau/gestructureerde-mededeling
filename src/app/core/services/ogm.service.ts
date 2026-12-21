@@ -16,12 +16,12 @@ export class OgmService {
     const modulo: number = Number(ogm) % 97;
 
     if (modulo === 0) {
-      ogm += '97';
+      ogm = `${ogm}97`;
     } else {
-      ogm += modulo.toString().padStart(2, '0');
+      ogm = ogm + modulo.toString().padStart(2, '0');
     }
 
-    return format === true ? this.format(ogm) : ogm;
+    return format ? this.format(ogm) : ogm;
   }
 
   format(ogm: string): string {

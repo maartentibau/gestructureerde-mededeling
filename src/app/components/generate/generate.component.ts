@@ -1,23 +1,24 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
+
 import { ControlsComponent } from '../../core/components/controls/controls.component';
 import { NumberComponent } from '../../core/components/number/number.component';
 import { DEFAULT_TITLE } from '../../core/core.constants';
-import { OgmData } from '../../core/ogm.model';
+import { type OgmData } from '../../core/ogm.model';
 import { OgmService } from '../../core/services/ogm.service';
 
 @Component({
-  imports: [NumberComponent, ControlsComponent, MatSnackBarModule],
   selector: 'ogm-generate',
+  imports: [NumberComponent, ControlsComponent, MatSnackBarModule],
   templateUrl: './generate.component.html',
-  styleUrls: ['./generate.component.scss'],
+  styleUrl: './generate.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GenerateComponent implements OnInit {
-  #ogmService: OgmService = inject(OgmService);
-  #snackBar: MatSnackBar = inject(MatSnackBar);
-  #title: Title = inject(Title);
+  readonly #ogmService: OgmService = inject(OgmService);
+  readonly #snackBar: MatSnackBar = inject(MatSnackBar);
+  readonly #title: Title = inject(Title);
 
   readonly ogm = signal<OgmData | null>(null);
 

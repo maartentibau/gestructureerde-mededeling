@@ -1,38 +1,38 @@
 import { AsyncPipe, JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
-import { Ogm } from '../../core/components/input/input.component';
-import { DEFAULT_TITLE } from '../../core/core.constants';
 
+import { type Ogm } from '../../core/components/input/input.component';
+import { DEFAULT_TITLE } from '../../core/core.constants';
 import { ValidateComponent } from './validate.component';
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-number',
+  imports: [JsonPipe],
   template: `
     <div>{{ ogm() | json }}</div>
     <div>{{ isValid() | json }}</div>
   `,
 })
 class MockNumberComponent {
-  ogm = input<string | null>(null);
-  isValid = input<boolean | null>(null);
+  readonly ogm = input<string | null>(null);
+  readonly isValid = input<boolean | null>(null);
 }
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-input',
+  imports: [JsonPipe],
   template: `
     <div>{{ validate() | json }}</div>
     <div>{{ placeholderMessage() | json }}</div>
   `,
 })
 class MockInputComponent {
-  validate = input<boolean>(false);
-  placeholderMessage = input<string>('');
+  readonly validate = input<boolean>(false);
+  readonly placeholderMessage = input<string>('');
 }
 
 describe('ValidateComponent', () => {

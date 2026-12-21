@@ -1,8 +1,8 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, type PipeTransform } from '@angular/core';
 
 @Pipe({
-  standalone: true,
   name: 'stringToArray',
+  standalone: true,
 })
 export class StringToArrayPipe implements PipeTransform {
   transform(value: number | string | null | undefined): string[] {

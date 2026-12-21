@@ -5,18 +5,19 @@ import { RouterOutlet } from '@angular/router';
 import { FaConfig, FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
+
 import { NavigationComponent } from './core/components/navigation/navigation.component';
 
 @Component({
-  imports: [NavigationComponent, MatCardModule, FontAwesomeModule, NgStyle, RouterOutlet],
   selector: 'app-root',
+  imports: [NavigationComponent, MatCardModule, FontAwesomeModule, NgStyle, RouterOutlet],
   templateUrl: './app.component.html',
+  styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
-  #faConfig: FaConfig = inject(FaConfig);
-  #faIconLibrary: FaIconLibrary = inject(FaIconLibrary);
+  readonly #faConfig: FaConfig = inject(FaConfig);
+  readonly #faIconLibrary: FaIconLibrary = inject(FaIconLibrary);
 
   constructor() {
     this.#faConfig.fixedWidth = true;

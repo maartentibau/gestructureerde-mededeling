@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { OgmService } from '../../services/ogm.service';
 
-import { InputComponent, Ogm } from './input.component';
+import { OgmService } from '../../services/ogm.service';
+import { InputComponent, type Ogm } from './input.component';
 
 describe('InputComponent', () => {
   afterEach(() => {

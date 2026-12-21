@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
+
 import { OGM_EMPTY, OgmService } from '../../services/ogm.service';
 
 export type Ogm = {
@@ -7,10 +8,10 @@ export type Ogm = {
 };
 
 @Component({
-  standalone: true,
   selector: 'ogm-input',
+  standalone: true,
   templateUrl: './input.component.html',
-  styleUrls: ['./input.component.scss'],
+  styleUrl: './input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputComponent {
@@ -19,10 +20,10 @@ export class InputComponent {
 
   readonly ogm = model<Ogm>({ ogm: null, isValid: null });
 
-  #ogmService = inject(OgmService);
+  readonly #ogmService = inject(OgmService);
 
   handleInput(event: Event): void {
-    let inputValue = (event.target as HTMLInputElement).value;
+    const inputValue = (event.target as HTMLInputElement).value;
     const hasSpaces: RegExp = new RegExp('[\\s]');
 
     if (isNaN(Number(inputValue)) || hasSpaces.test(inputValue)) {

@@ -2,34 +2,34 @@
   <mat-toolbar-row>
     <h1>
       <a
+        aria-label="Ga terug naar de homepage"
         mat-button
         routerLink="/"
         title="Gestructureerde Mededeling"
-        aria-label="Ga terug naar de homepage"
         >{{ appTitle$ | async }}</a
       >
     </h1>
     <span class="flex-spacer"></span>
     <nav>
       @if (isSmallScreen$ | async) {
-        @for (item of navigation$ | async; track item; let i = $index) {
+        @for (item of navigation$ | async; track item) {
           <a
-            [attr.data-navigation-id]="i"
             mat-icon-button
             routerLinkActive="mat-mdc-raised-button"
+            [attr.data-navigation-id]="$index"
             [routerLink]="item.path"
             [title]="item.title"
-            ><fa-icon [icon]="item.icon"></fa-icon
-          ></a>
+            ><fa-icon [icon]="item.icon"
+          /></a>
         }
       } @else {
-        @for (item of navigation$ | async; track item; let i = $index) {
+        @for (item of navigation$ | async; track item) {
           <a
-            [attr.data-navigation-id]="i"
             mat-button
             routerLinkActive="mat-mdc-raised-button"
+            [attr.data-navigation-id]="$index"
             [routerLink]="item.path"
-            ><fa-icon [icon]="item.icon"></fa-icon>{{ item.label }}</a
+            ><fa-icon [icon]="item.icon" />{{ item.label }}</a
           >
         }
       }
