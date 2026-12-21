@@ -67,7 +67,8 @@ Signal forms are stable and import from `@angular/forms/signals`, a separate ent
 
 - The application lives in `app/`, not the repository root. Run every `ng`, `pnpm`,
   and build command from `app/`.
-- Use **pnpm**. Never `npm` or `yarn`. `preinstall` blocks them.
+- Use **pnpm**. Never `npm`, `npx` or `yarn`; use `pnpm dlx` for a one-off tool.
+  `devEngines.packageManager` in `package.json` makes npm refuse to run (`EBADDEVENGINES`).
 - After you generate or change code, run `pnpm build` from `app/` and fix all errors
   before reporting the work as done.
 - Do not hand-format. Prettier owns formatting: 120 columns, single quotes, one
