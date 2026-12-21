@@ -25,7 +25,7 @@ export class ValidateComponent {
     this.#title.setTitle(`${DEFAULT_TITLE} - Controleer een gestructureerde mededeling`);
   }
 
-  handleOgmChange({ ogm, isValid }: Ogm) {
+  handleOgmChange({ ogm, isValid }: Ogm): void {
     this.ogm.set(ogm);
     this.isValid.set(isValid);
   }

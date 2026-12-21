@@ -24,7 +24,7 @@ export class InputComponent {
 
   handleInput(event: Event): void {
     const inputValue = (event.target as HTMLInputElement).value;
-    const hasSpaces: RegExp = new RegExp('[\\s]');
+    const hasSpaces: RegExp = /\s/u;
 
     if (isNaN(Number(inputValue)) || hasSpaces.test(inputValue)) {
       (event.target as HTMLInputElement).value = this.#ogmService.clean(inputValue);
@@ -35,11 +35,11 @@ export class InputComponent {
   }
 
   private generateOgm(value: string, validate: boolean): Ogm {
-    let ogm = '';
-    let isValid = null;
+    let ogm: string;
+    let isValid: boolean | null = null;
 
     if (validate) {
-      ogm = value ? this.#ogmService.format(value.toString().padEnd(12, ' ')) : OGM_EMPTY;
+      ogm = value ? this.#ogmService.format(value.padEnd(12, ' ')) : OGM_EMPTY;
 
       const ogmNumber = this.#ogmService.clean(ogm);
       isValid = ogmNumber.length === 12 ? this.#ogmService.validate(ogmNumber) : null;

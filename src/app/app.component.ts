@@ -9,7 +9,7 @@ import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { NavigationComponent } from './core/components/navigation/navigation.component';
 
 @Component({
-  selector: 'app-root',
+  selector: 'ogm-root',
   imports: [NavigationComponent, MatCardModule, FontAwesomeModule, NgStyle, RouterOutlet],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',

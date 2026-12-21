@@ -44,19 +44,19 @@ export class ControlsComponent implements OnDestroy {
     this.#faIconLibrary.addIcons(faSyncAlt, faCommentDots, faMoneyCheck);
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.clipboard.destroy();
   }
 
-  refreshClickHandler() {
+  refreshClickHandler(): void {
     this.refreshClick.emit();
   }
 
-  copyNumberClickHandler() {
+  copyNumberClickHandler(): void {
     this.copyNumberClick.emit('Nummer gekopieerd naar klembord');
   }
 
-  copyOgmClickHandler() {
+  copyOgmClickHandler(): void {
     this.copyOgmClick.emit('Mededeling gekopieerd naar klembord');
   }
 }

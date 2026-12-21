@@ -26,27 +26,27 @@ export class GenerateComponent implements OnInit {
     this.#title.setTitle(`${DEFAULT_TITLE} - Genereer een willekeurig gestructureerde mededeling`);
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.refreshClickHandler();
   }
 
-  refreshClickHandler() {
+  refreshClickHandler(): void {
     const ogmNumber = this.#ogmService.generate();
     const ogmNumberFormat = this.#ogmService.format(ogmNumber);
 
     this.ogm.set({ number: ogmNumber, numberFormat: ogmNumberFormat });
   }
 
-  copyNumberClickHandler(message: string) {
+  copyNumberClickHandler(message: string): void {
     this.showSnackbarMessage(message);
   }
 
-  copyOgmClickHandler(message: string) {
+  copyOgmClickHandler(message: string): void {
     this.showSnackbarMessage(message);
   }
 
-  showSnackbarMessage(message?: string) {
-    if (message) {
+  showSnackbarMessage(message?: string): void {
+    if (message !== undefined && message !== '') {
       this.#snackBar.open(message, '', {
         panelClass: 'center-clipboard-text',
         verticalPosition: 'top',

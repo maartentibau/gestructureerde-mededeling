@@ -32,8 +32,9 @@ export class MainComponent {
     this.isSmallScreen$ = this.#screenService
       .observerBreakpoints()
       .pipe(
-        map((breakpoints: Record<string, boolean>) =>
-          Boolean(breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small]),
+        map(
+          (breakpoints: Partial<Record<string, boolean>>) =>
+            breakpoints[Breakpoints.XSmall] === true || breakpoints[Breakpoints.Small] === true,
         ),
       );
 

@@ -1,11 +1,10 @@
-import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { StringToArrayPipe } from '../../string-to-array.pipe';
 
 @Component({
   selector: 'ogm-number',
-  imports: [NgClass, StringToArrayPipe],
+  imports: [StringToArrayPipe],
   templateUrl: './number.component.html',
   styleUrl: './number.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
