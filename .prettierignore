@@ -3,5 +3,5 @@
 /coverage
 .angular
 pnpm-lock.yaml
-# Skills copied from days-of-work (the source): keep them byte-identical to it
+# Claude skills: Prettier leaves them alone, so a sync with days-of-work shows no formatting diff
 .claude/skills

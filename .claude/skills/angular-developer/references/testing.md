@@ -1,8 +1,9 @@
 # Testing
 
-Vitest in **browser mode**, real Chromium via Playwright, `@angular/build:unit-test`.
-There is **no jsdom**. Never add a jsdom environment or suggest one — one environment,
-one config, identical DOM semantics everywhere.
+Vitest with **jsdom**, through `@angular/build:unit-test` (`ng test`).
+`vitest-base.config.mts` sets no environment and `angular.json` names no browser, so
+the builder runs in Node with jsdom. Vitest globals (`describe`, `it`, `vi`) come from
+`tsconfig.spec.json`.
 
 The TDD build order is in the Test-driven section of `SKILL.md`. This file covers the how.
 
@@ -11,14 +12,17 @@ The TDD build order is in the Test-driven section of `SKILL.md`. This file cover
 Not either/or — different layers.
 
 ```ts
-// Component: render(), from 'vitest-browser-angular'
-const screen = await render(UserListComponent, {
+// Component: render() and screen, from '@testing-library/angular'
+await render(UserListComponent, {
   componentProviders: [{ provide: UserStateService, useValue: fake }],
   inputs: { userId: '1' },
 });
 
-await expect.element(screen.getByRole('button', { name: 'Save' })).toBeVisible();
+expect(await screen.findByRole('button', { name: 'Save' })).toBeTruthy();
 ```
+
+User input goes through `userEvent` from `@testing-library/user-event`, never through a
+hand-built DOM event.
 
 ```ts
 // State-service: TestBed. There is nothing to render.
@@ -28,48 +32,8 @@ TestBed.configureTestingModule({
 const state = TestBed.inject(UserStateService);
 ```
 
-Never call `TestBed.createComponent` or `fixture.detectChanges()`. Locators
-auto-retry, so there is nothing to flush.
-
-### An `rxResource` needs a microtask turn, not only `TestBed.tick()`
-
-Verified against `@angular/core` 22.0.8.
-
-`TestBed.tick()` flushes the effect scheduler. It does **not** flush the microtask
-queue. An `rxResource` whose source does not emit synchronously settles through a
-Promise, so the `isLoading` → resolved transition happens one microtask later.
-
-Await a real microtask between the emission and the assertion:
-
-```ts
-const request = new Subject<Year>();
-const state = configureYearState(() => request.asObservable());
-TestBed.tick();
-
-expect(state.isLoading()).toBe(true);
-
-request.next(fakeYear());
-request.complete();
-
-await Promise.resolve();   // ← without this the assertion below fails
-TestBed.tick();
-
-expect(state.isLoading()).toBe(false);
-```
-
-The symptom when it is missing:
-
-```
-× is loading while the request is open
-AssertionError: expected true to be false
-```
-
-That failure looks like a broken service. It is a broken test. Do not "fix" the
-service, and do not reach for `fakeAsync` or a timeout.
-
-A source that emits synchronously, such as `of(value)`, resolves inside the first
-`TestBed.tick()` and needs no await. The trap only appears with a `Subject`, which is
-also the only way to observe the loading state at all.
+Never call `TestBed.createComponent` or `fixture.detectChanges()`. `render()` runs
+change detection, and `findBy*` queries retry, so there is nothing to flush.
 
 ### Mocking
 
@@ -92,28 +56,28 @@ route-provided, so they live on the element injector.
 
 ### `render()` API notes
 
-- `inputs` accepts `InputSignal` props only. **`model()` signals cannot be passed
-  this way.**
-- `withRouting` turns on `withComponentInputBinding()` by default, matching the
-  router setup. But with `withRouting`, inputs must come from route `data` — the
-  `inputs` option is unavailable.
-- `outputs` takes callbacks for `output()` emitters.
-- The result gives `locator` (scoped to the container), `componentClassInstance`,
-  `debug()`, and `routerHarness` when routing is on.
+- `inputs` sets `input()` and `model()` values.
+- `on` takes callbacks for `output()` emitters. `componentOutputs` is deprecated.
+- `importOverrides` swaps an imported child for a stub, for example
+  `{ replace: NavigationComponent, with: MockNavigationComponent }`.
+- `routes` wires `RouterTestingModule.withRoutes()`, which has no
+  `withComponentInputBinding()`. A spec that needs route params as inputs passes
+  `provideRouter(routes, withComponentInputBinding())` in `providers` instead.
+- The result gives the queries scoped to the container, `fixture`, `debug()`,
+  `rerender()`, and `navigate()`.
 
 ### Queries
 
 - **Material components: use the component harness.** `MatSelectHarness` and friends
   hide Material's internal DOM, which changes between versions. A raw
   `getByRole('combobox')` on a `mat-select` breaks on upgrade.
-- **Your own components: use locators**, queried by role and accessible name.
+- **Your own components: use Testing Library queries**, by role and accessible name.
 
-Wrap repeated locators in helper functions. **Helpers return locators. Helpers never
+Wrap repeated queries in helper functions. **Helpers return elements. Helpers never
 assert.** A helper that asserts hides which line failed.
 
 ```ts
-const saveButton = (screen: RenderResult<UserListComponent>) =>
-  screen.getByRole('button', { name: 'Save' });
+const saveButton = () => screen.findByRole('button', { name: 'Save' });
 ```
 
 ### What gets tested

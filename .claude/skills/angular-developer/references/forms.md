@@ -1,8 +1,8 @@
 # Forms
 
 **Signal forms only.** `FormControl`, `FormGroup`, `FormBuilder`, `ReactiveFormsModule`
-and template-driven forms (`ngModel`) are all banned. This is a greenfield project with
-no legacy forms to support.
+and template-driven forms (`ngModel`) are all banned. This project binds no form
+today, so there are no legacy forms to support.
 
 Signal forms are stable in v22 — 27 `@publicApi 22.0` markers in
 `@angular/forms/types/signals.d.ts`. The only experimental export is

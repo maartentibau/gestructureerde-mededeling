@@ -29,8 +29,9 @@ one-off exemption in `styling.md`.
 }
 ```
 
-Read the available `--duration-*` and `--easing-*` tokens from `src/theme/theme.css` —
-it is the source of truth for their names and values.
+The `--duration-*` and `--easing-*` tokens belong in `src/styles.scss`, the source of
+truth for their names and values. None exist yet: the first animation that needs one
+adds it there.
 
 Use `--easing-emphasized` for elements entering or leaving, `--easing-standard`
 everywhere else. **Never write a literal duration or `cubic-bezier`.**
@@ -48,7 +49,8 @@ expanding into its detail view. Ask before adding it, and never enable it global
 
 ### Reduced motion is handled globally
 
-`theme.css` carries a blanket `@media (prefers-reduced-motion: reduce)` override.
+A blanket `@media (prefers-reduced-motion: reduce)` override belongs in
+`src/styles.scss`. It does not exist yet: the first token-driven animation adds it.
 
 **Do not add per-animation reduced-motion handling.** The global rule cannot be
 forgotten on a new animation; a per-animation opt-out always misses one. Durations are

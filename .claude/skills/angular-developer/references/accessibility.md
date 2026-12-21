@@ -6,7 +6,7 @@ Material components are already accessible. Never hand-roll a widget Material sh
 
 When Material lacks a pattern — combobox, tree, listbox — use **`@angular/aria`**, the
 official headless package (Accordion, Listbox, Combobox, Menu, Tabs, Toolbar, Tree,
-Grid). **Check `app/package.json` before you use it**; add it with pnpm if it is absent.
+Grid). **Check `package.json` before you use it**; add it with pnpm if it is absent.
 
 > Unverified: `@angular/aria`'s API was never checked against source the way the rest of
 > this file was. Read its typings in `node_modules` before generating code against it.
@@ -21,8 +21,8 @@ known pattern.
 **Every interactive element must be reachable by role and accessible name.**
 
 This is not advice. The tests in `references/testing.md` query by role and accessible
-name, so an element that fails this is literally untestable. If you cannot write the locator, the markup is
-wrong — fix the markup, never the locator.
+name, so an element that fails this is literally untestable. If you cannot write the query, the markup is
+wrong — fix the markup, never the query.
 
 ```ts
 screen.getByRole('button', { name: 'Save' });   // must work
@@ -30,20 +30,24 @@ screen.getByRole('button', { name: 'Save' });   // must work
 
 ### Icons
 
-- **Decorative icons need `aria-hidden="true"`.** Without it a screen reader announces
-  the ligature text, for example "palette". This is the most common Material a11y
-  defect.
-- **Icon-only buttons need `aria-label`.**
+Icons are FontAwesome, through `<fa-icon>` from `@fortawesome/angular-fontawesome`.
+There is no `<mat-icon>`.
+
+- **Decorative icons stay hidden.** `fontawesome-svg-core` sets `aria-hidden="true"` on
+  the SVG when the icon has no `title` and no `aria-label`. Never give a decorative
+  icon either.
+- **Icon-only buttons need `aria-label`.** A `title` alone is not a reliable
+  accessible name.
 
 ```html
-<mat-icon aria-hidden="true">palette</mat-icon>
+<fa-icon [icon]="['fas', 'star']" />
 
 <button
-  matIconButton
+  mat-icon-button
   type="button"
-  aria-label="Delete user"
+  aria-label="Kopieer mededeling"
 >
-  <mat-icon aria-hidden="true">delete</mat-icon>
+  <fa-icon [icon]="['fas', 'money-check']" />
 </button>
 ```
 

@@ -19,26 +19,23 @@ these files contain corrections to APIs that changed recently.
 |---|---|
 | `references/forms.md` | Building or changing any form |
 | `references/testing.md` | Writing or changing a spec |
-| `references/styling.md` | Touching any `.scss` or `theme.css` |
+| `references/styling.md` | Touching any `.scss` file |
 | `references/routing.md` | Adding or changing a route, guard, or lazy chunk |
 | `references/accessibility.md` | Custom widgets, focus, ARIA, icons, contrast |
 | `references/errors.md` | Interceptors, HTTP errors, `ErrorHandler` |
 | `references/animations.md` | Any transition, keyframe, or motion |
-| `references/i18n-localize.md` | Multilingual, locale fixed by URL path or domain (reload on switch) |
-| `references/i18n-transloco.md` | Multilingual, user switches language in-app with no reload |
 
-i18n is **opt-in and off by default** — a project stays single-language until a second
-language is real. When it is needed, ask the user which of the two applies before
-loading either file. The paths share no code, so choosing wrong is expensive to undo.
+i18n is **off**. This site is single-language Dutch, so this skill holds no i18n
+reference. When a second language is real, ask the user which path applies and copy
+the matching file from the days-of-work source first.
 
 ## Version stamp
 
 Every API fact was verified against: `@angular/core` 22.2.0, `@angular/material` 22.2.0,
-`@angular/cli` 22.2.0, `typescript` 6.0.3, `vitest` 5.0.1, `vitest-browser-angular` 0.5.1.
+`@angular/cli` 22.2.0, `typescript` 6.0.3, `vitest` 5.0.1, `@testing-library/angular` 19.7.0.
 
-**Check the installed version first: read `app/node_modules/@angular/core/package.json`.**
-(In the template, `app/package.json` says `latest`; in a created project it holds exact
-pins written at creation. `node_modules` is the truth either way.)
+**Check the installed version first: read `node_modules/@angular/core/package.json`.**
+(`package.json` holds exact pins. `node_modules` is the truth either way.)
 If the major version is above 22, re-verify API details against `node_modules` before
 generating code, and say so rather than guessing. Style and architecture rules do not
 expire; API details do.
@@ -65,26 +62,27 @@ Signal forms are stable and import from `@angular/forms/signals`, a separate ent
 
 ## 1. Project layout
 
-- The application lives in `app/`, not the repository root. Run every `ng`, `pnpm`,
-  and build command from `app/`.
+- The application lives in the repository root. Run every `ng`, `pnpm`, and build
+  command from there.
 - Use **pnpm**. Never `npm`, `npx` or `yarn`; use `pnpm dlx` for a one-off tool.
   `devEngines.packageManager` in `package.json` makes npm refuse to run (`EBADDEVENGINES`).
-- After you generate or change code, run `pnpm build` from `app/` and fix all errors
-  before reporting the work as done.
+- After you generate or change code, run `pnpm build` from the repository root and fix
+  all errors before reporting the work as done.
 - Do not hand-format. Prettier owns formatting: 120 columns, single quotes, one
   attribute per line, trailing commas.
 
 ### Fix first, then verify
 
-Two scripts write, two scripts only report. Run them in that order, from `app/`:
+Two commands write, two commands only report. Run them in that order, from the
+repository root. There is no `format` script, so Prettier runs through `pnpm exec`:
 
 | Order | Command | Does |
 |---|---|---|
 | 1 | `pnpm lint` | Fixes what it can. `--fix` is already in the script. |
-| 2 | `pnpm format` | Rewrites the files Prettier owns. |
+| 2 | `pnpm exec prettier --write .` | Rewrites the files Prettier owns. |
 | 3 | `pnpm lint:ci` | Reports only. Must be clean. |
-| 4 | `pnpm format:check` | Reports only. Must be clean. |
-| 5 | `pnpm test` | Takes no `--run` flag. It runs once and exits. |
+| 4 | `pnpm exec prettier --check .` | Reports only. Must be clean. |
+| 5 | `pnpm test --watch=false` | `ng test` watches in a terminal. The flag makes it run once and exit. |
 | 6 | `pnpm build` | |
 
 Running a checker first only tells you to run the fixer. That wastes a turn.
@@ -97,7 +95,6 @@ fixer repairs the tree and then cannot tell whether the author left it clean.
 ```
 src/
   main.ts  index.html  styles.scss
-  theme/theme.css
 
   app/
     app.component.ts|html|scss
@@ -196,7 +193,7 @@ user-list.component.scss
 
 - Keep the `Component` class suffix and the `.component.ts` file suffix. This is the
   older style guide, kept on purpose. Ignore the new suffix-free convention.
-- Selector prefix: the `prefix` in `angular.json`, set once at project creation.
+- Selector prefix: the `prefix` in `angular.json`, set once at project creation: `ogm`.
 - Use `templateUrl` and `styleUrl` (singular).
 - **Never write a `changeDetection` property.** v22 defaults to `OnPush`. Only set
   `ChangeDetectionStrategy.Eager` if a component truly needs the old behaviour, with a
@@ -255,7 +252,7 @@ export class UserListComponent {
   of state is findable in one service — only holds with `#`.
 - **`#` is always paired with `readonly`** on fields. A private field is never
   reassigned; mutable state lives inside the signal, so the field itself is fixed.
-- **Private methods use `#` too**: `#recalculate(): void`. `tsconfig` targets ES2024, so
+- **Private methods use `#` too**: `#recalculate(): void`. `tsconfig` targets ES2022, so
   these compile natively with no downlevel cost.
 - Never use an `_` prefix for anything.
 
@@ -321,7 +318,7 @@ JSDoc.
 
 - Inline type imports: `import { type MatSlideToggleChange, MatSlideToggleModule } from '...'`
 - Suffix form for assertions: `[4, 8, 12] as const`. The prefix form `<const>x` fails
-  under `erasableSyntaxOnly`.
+  under `erasableSyntaxOnly`, which this project's `tsconfig` does not set yet.
 - The `imports` array is ordered by ESLint. Do not order it by hand.
 
 ---
@@ -420,10 +417,9 @@ The ban is on **component methods**. These are not methods and are all correct:
   exception.
 - **Event handlers.** `(click)="save()"`.
 - **`track`.** `track trackUser(user)` is legal for composite keys.
-- **`t()` from `*transloco="let t"`.** See `references/i18n-transloco.md`.
 
-The rule stops *recomputation* on every check. A signal read is a cached value and
-`t()` is a hash lookup. A component method may do arbitrary work.
+The rule stops *recomputation* on every check. A signal read is a cached value. A
+component method may do arbitrary work.
 
 ### `@for` and `track`
 
@@ -459,18 +455,18 @@ Two parsers read the markup of this project, and they disagree.
 
 | File | Read by | Self-closing |
 |---|---|---|
-| `*.component.html` | The Angular compiler | **Use it.** `<dow-user-row />` |
-| `src/index.html` | The browser | **Never.** `<dow-root></dow-root>` |
+| `*.component.html` | The Angular compiler | **Use it.** `<ogm-number />` |
+| `src/index.html` | The browser | **Never.** `<ogm-root></ogm-root>` |
 
 HTML5 has no self-closing syntax for an element that is not a void element. The
 browser drops the slash and leaves the tag open, so every later sibling becomes a
 child. In `src/index.html` that puts the injected `main.js` script inside the root
 element that Angular takes over on bootstrap.
 
-Proved in Chromium. `<dow-root /><script id="after"></script>` parses to:
+Proved in Chromium. `<ogm-root /><script id="after"></script>` parses to:
 
 ```html
-<dow-root><script id="after"></script></dow-root>
+<ogm-root><script id="after"></script></ogm-root>
 ```
 
 So `src/index.html` keeps an open tag and a close tag. This is not a leftover to tidy.
@@ -495,6 +491,9 @@ streams, debounced search. Convert at the service boundary with `toSignal()` or
 ## 6. Services — the two-layer facade
 
 **Every feature gets both layers. No exceptions.**
+
+This app makes no HTTP call today: the OGM is computed in the browser, so no
+data-service exists yet.
 
 - **Data-service** — owns `HttpClient`. GET, POST, PUT, DELETE. Returns Observables.
   Holds no state. Maps `HttpErrorResponse` to domain errors (`references/errors.md`).
