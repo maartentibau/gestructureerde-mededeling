@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
 
@@ -12,7 +11,7 @@ import { OgmService } from '../../core/services/ogm.service';
 
 @Component({
   selector: 'ogm-create',
-  imports: [NumberComponent, InputComponent, ControlsComponent, MatSnackBarModule, FormsModule],
+  imports: [NumberComponent, InputComponent, ControlsComponent, MatSnackBarModule],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
