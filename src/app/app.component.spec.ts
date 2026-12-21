@@ -1,27 +1,28 @@
 import { JsonPipe, NgStyle } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatCardModule } from '@angular/material/card';
 import { Title } from '@angular/platform-browser';
 import { provideRouter, RouterLink, RouterOutlet } from '@angular/router';
 import { FaConfig, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { render } from '@testing-library/angular';
+
 import { AppComponent } from './app.component';
 
 @Component({
-  standalone: true,
   selector: 'ogm-navigation',
+  standalone: true,
   template: '',
 })
 class MockNavigationComponent {}
 
 @Component({
-  imports: [JsonPipe],
   selector: 'fa-icon',
+  imports: [JsonPipe],
   template: ` <div>{{ icon() | json }}</div> `,
 })
 class MockFaIconComponent {
-  icon = input<string | string[] | undefined>();
+  readonly icon = input<string | string[] | undefined>();
 }
 
 describe('AppComponent', () => {

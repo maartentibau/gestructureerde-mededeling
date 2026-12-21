@@ -2,24 +2,25 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
+
 import { ControlsComponent } from '../../core/components/controls/controls.component';
-import { InputComponent, Ogm } from '../../core/components/input/input.component';
+import { InputComponent, type Ogm } from '../../core/components/input/input.component';
 import { NumberComponent } from '../../core/components/number/number.component';
 import { DEFAULT_TITLE } from '../../core/core.constants';
-import { OgmData } from '../../core/ogm.model';
+import { type OgmData } from '../../core/ogm.model';
 import { OgmService } from '../../core/services/ogm.service';
 
 @Component({
-  imports: [NumberComponent, InputComponent, ControlsComponent, MatSnackBarModule, FormsModule],
   selector: 'ogm-create',
+  imports: [NumberComponent, InputComponent, ControlsComponent, MatSnackBarModule, FormsModule],
   templateUrl: './create.component.html',
-  styleUrls: ['./create.component.scss'],
+  styleUrl: './create.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateComponent {
-  #ogmService: OgmService = inject(OgmService);
-  #snackBar: MatSnackBar = inject(MatSnackBar);
-  #title: Title = inject(Title);
+  readonly #ogmService: OgmService = inject(OgmService);
+  readonly #snackBar: MatSnackBar = inject(MatSnackBar);
+  readonly #title: Title = inject(Title);
 
   readonly ogm = signal<OgmData | null>({ number: null, numberFormat: this.#ogmService.init() });
 

@@ -1,24 +1,25 @@
 import { Breakpoints } from '@angular/cdk/layout';
 import { AsyncPipe, JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { provideRouter, RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { render } from '@testing-library/angular';
 import { TestScheduler } from 'rxjs/testing';
+
 import { ScreenService } from '../../services/screen.service';
 import { APP_NAVIGATION, NavigationComponent } from './navigation.component';
-import { NavigationEntity, NavigationLabel } from './navigation.model';
+import { type NavigationEntity, NavigationLabel } from './navigation.model';
 
 @Component({
-  imports: [JsonPipe],
   selector: 'fa-icon',
+  imports: [JsonPipe],
   template: ` <div>{{ icon() | json }}</div> `,
 })
 class MockFaIconComponent {
-  icon = input<string | string[] | undefined>();
+  readonly icon = input<string | string[] | undefined>();
 }
 
 describe('NavigationComponent', () => {

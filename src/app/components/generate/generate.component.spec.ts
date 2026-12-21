@@ -1,31 +1,31 @@
 import { AsyncPipe, JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatSnackBar, type MatSnackBarConfig } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
-import { DEFAULT_TITLE } from '../../core/core.constants';
-import { OgmData } from '../../core/ogm.model';
-import { OgmService } from '../../core/services/ogm.service';
 
+import { DEFAULT_TITLE } from '../../core/core.constants';
+import { type OgmData } from '../../core/ogm.model';
+import { OgmService } from '../../core/services/ogm.service';
 import { GenerateComponent } from './generate.component';
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-number',
+  imports: [JsonPipe],
   template: `
     <div>{{ ogm() | json }}</div>
     <div>{{ isValid() | json }}</div>
   `,
 })
 class MockNumberComponent {
-  ogm = input<string | null>(null);
-  isValid = input<boolean | null>(null);
+  readonly ogm = input<string | null>(null);
+  readonly isValid = input<boolean | null>(null);
 }
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-controls',
+  imports: [JsonPipe],
   template: `
     <div>{{ refresh() | json }}</div>
     <div>{{ copyNumber() | json }}</div>
@@ -34,10 +34,10 @@ class MockNumberComponent {
   `,
 })
 class MockControlsComponent {
-  refresh = input<boolean>(false);
-  copyNumber = input<boolean>(false);
-  copyOgm = input<boolean>(false);
-  ogm = input<OgmData | null>(null);
+  readonly refresh = input<boolean>(false);
+  readonly copyNumber = input<boolean>(false);
+  readonly copyOgm = input<boolean>(false);
+  readonly ogm = input<OgmData | null>(null);
 }
 
 describe('GenerateComponent', () => {

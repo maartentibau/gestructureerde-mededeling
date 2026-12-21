@@ -1,21 +1,22 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { InputComponent, Ogm } from '../../core/components/input/input.component';
+
+import { InputComponent, type Ogm } from '../../core/components/input/input.component';
 import { NumberComponent } from '../../core/components/number/number.component';
 import { DEFAULT_TITLE } from '../../core/core.constants';
 import { OgmService } from '../../core/services/ogm.service';
 
 @Component({
-  imports: [NumberComponent, InputComponent, FormsModule],
   selector: 'ogm-validate',
+  imports: [NumberComponent, InputComponent, FormsModule],
   templateUrl: './validate.component.html',
-  styleUrls: ['./validate.component.scss'],
+  styleUrl: './validate.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ValidateComponent {
-  #ogmService: OgmService = inject(OgmService);
-  #title: Title = inject(Title);
+  readonly #ogmService: OgmService = inject(OgmService);
+  readonly #title: Title = inject(Title);
 
   readonly ogm = signal<string | null>(this.#ogmService.init());
   readonly isValid = signal<boolean | null>(null);

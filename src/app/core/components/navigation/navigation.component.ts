@@ -6,10 +6,11 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheckCircle, faCog, faStar } from '@fortawesome/free-solid-svg-icons';
-import { Observable } from 'rxjs';
+import { type Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+
 import { ScreenService } from '../../services/screen.service';
-import { MainNavigation, NavigationEntity, NavigationLabel } from './navigation.model';
+import { type MainNavigation, type NavigationEntity, NavigationLabel } from './navigation.model';
 
 export const APP_NAVIGATION: NavigationEntity[] = [
   {
@@ -33,6 +34,7 @@ export const APP_NAVIGATION: NavigationEntity[] = [
 ];
 
 @Component({
+  selector: 'ogm-navigation',
   imports: [
     MatToolbarModule,
     MatButtonModule,
@@ -42,9 +44,8 @@ export const APP_NAVIGATION: NavigationEntity[] = [
     RouterLink,
     RouterLinkActive,
   ],
-  selector: 'ogm-navigation',
   templateUrl: './navigation.component.html',
-  styleUrls: ['./navigation.component.scss'],
+  styleUrl: './navigation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavigationComponent {
@@ -59,13 +60,13 @@ export class NavigationComponent {
     this.isSmallScreen$ = this.#screenService
       .observerBreakpoints()
       .pipe(
-        map((breakpoints: { [key: string]: boolean }) =>
+        map((breakpoints: Record<string, boolean>) =>
           Boolean(breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small]),
         ),
       );
 
     this.navigation$ = this.#screenService.observerBreakpoints().pipe(
-      map((breakpoints: { [key: string]: boolean }) => {
+      map((breakpoints: Record<string, boolean>) => {
         const labelSize: NavigationLabel =
           breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small] || breakpoints[Breakpoints.Medium]
             ? NavigationLabel.Short
@@ -81,7 +82,7 @@ export class NavigationComponent {
     this.appTitle$ = this.#screenService
       .observerBreakpoints()
       .pipe(
-        map((breakpoints: { [key: string]: boolean }) =>
+        map((breakpoints: Record<string, boolean>) =>
           breakpoints[Breakpoints.XSmall] ? 'OGM' : 'Gestructureerde Mededeling - OGM',
         ),
       );

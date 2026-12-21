@@ -1,21 +1,21 @@
 import { AsyncPipe, JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { Title } from '@angular/platform-browser';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { render } from '@testing-library/angular';
-import { ScreenService } from '../../services/screen.service';
 
+import { ScreenService } from '../../services/screen.service';
 import { ControlsComponent } from './controls.component';
 
 @Component({
-  imports: [JsonPipe],
   selector: 'fa-icon',
+  imports: [JsonPipe],
   template: ` <div>{{ icon() | json }}</div> `,
 })
 class MockFaIconComponent {
-  icon = input<string | string[] | undefined>();
+  readonly icon = input<string | string[] | undefined>();
 }
 
 describe('ControlsComponent', () => {

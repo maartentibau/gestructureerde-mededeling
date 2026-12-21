@@ -1,32 +1,33 @@
 import { Breakpoints } from '@angular/cdk/layout';
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, OnDestroy, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, type OnDestroy, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCommentDots, faMoneyCheck, faSyncAlt } from '@fortawesome/free-solid-svg-icons';
 import ClipboardJS from 'clipboard';
-import { Observable } from 'rxjs';
+import { type Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { OgmData } from '../../ogm.model';
+
+import { type OgmData } from '../../ogm.model';
 import { ScreenService } from '../../services/screen.service';
 
 @Component({
-  imports: [AsyncPipe, MatButtonModule, FontAwesomeModule],
   selector: 'ogm-controls',
+  imports: [AsyncPipe, MatButtonModule, FontAwesomeModule],
   templateUrl: './controls.component.html',
-  styleUrls: ['./controls.component.scss'],
+  styleUrl: './controls.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ControlsComponent implements OnDestroy {
-  #screenService: ScreenService = inject(ScreenService);
-  #faIconLibrary: FaIconLibrary = inject(FaIconLibrary);
+  readonly #screenService: ScreenService = inject(ScreenService);
+  readonly #faIconLibrary: FaIconLibrary = inject(FaIconLibrary);
 
   readonly refresh = input<boolean>(false);
   readonly copyNumber = input<boolean>(false);
   readonly copyOgm = input<boolean>(false);
   readonly ogm = input<OgmData | null>(null);
 
-  readonly refreshClick = output<void>();
+  readonly refreshClick = output();
   readonly copyNumberClick = output<string>();
   readonly copyOgmClick = output<string>();
 
@@ -36,7 +37,7 @@ export class ControlsComponent implements OnDestroy {
   constructor() {
     this.isSmallScreen$ = this.#screenService
       .observerBreakpoints()
-      .pipe(map((breakpoints: { [key: string]: boolean }) => breakpoints[Breakpoints.XSmall]));
+      .pipe(map((breakpoints: Record<string, boolean>) => breakpoints[Breakpoints.XSmall]));
 
     this.clipboard = new ClipboardJS('.ogm-copy');
 

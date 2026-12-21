@@ -2,44 +2,44 @@
   <div class="controls">
     @if (refresh()) {
       <button
-        mat-fab
-        disableRipple
         color="primary"
-        type="button"
+        disableRipple
+        mat-fab
         title="Verniewen"
+        type="button"
         (click)="refreshClickHandler()"
       >
-        <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
+        <fa-icon [icon]="['fas', 'sync-alt']" />
       </button>
     }
     @if (copyNumber()) {
       <button
         class="ogm-copy"
-        mat-fab
-        disableRipple
         color="primary"
-        type="button"
-        title="Kopieer nummer"
         data-clipboard-action="copy"
+        disableRipple
+        mat-fab
+        title="Kopieer nummer"
+        type="button"
         [attr.data-clipboard-text]="ogm()?.number"
         (click)="copyNumberClickHandler()"
       >
-        <fa-icon [icon]="['fas', 'comment-dots']"></fa-icon>
+        <fa-icon [icon]="['fas', 'comment-dots']" />
       </button>
     }
     @if (copyOgm()) {
       <button
         class="ogm-copy"
-        mat-fab
-        disableRipple
         color="primary"
-        type="button"
-        title="Kopieer mededeling"
         data-clipboard-action="copy"
+        disableRipple
+        mat-fab
+        title="Kopieer mededeling"
+        type="button"
         [attr.data-clipboard-text]="ogm()?.numberFormat"
         (click)="copyOgmClickHandler()"
       >
-        <fa-icon [icon]="['fas', 'money-check']"></fa-icon>
+        <fa-icon [icon]="['fas', 'money-check']" />
       </button>
     }
   </div>
@@ -47,38 +47,38 @@
   <div class="controls large">
     @if (refresh()) {
       <button
-        mat-raised-button
-        disableRipple
         color="primary"
+        disableRipple
+        mat-raised-button
         (click)="refreshClickHandler()"
       >
-        <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>Vernieuwen
+        <fa-icon [icon]="['fas', 'sync-alt']" />Vernieuwen
       </button>
     }
     @if (copyNumber()) {
       <button
         class="ogm-copy"
-        mat-raised-button
-        disableRipple
         color="primary"
         data-clipboard-action="copy"
+        disableRipple
+        mat-raised-button
         [attr.data-clipboard-text]="ogm()?.number"
         (click)="copyNumberClickHandler()"
       >
-        <fa-icon [icon]="['fas', 'comment-dots']"></fa-icon>Kopieer nummer
+        <fa-icon [icon]="['fas', 'comment-dots']" />Kopieer nummer
       </button>
     }
     @if (copyOgm()) {
       <button
         class="ogm-copy"
-        mat-raised-button
-        disableRipple
         color="primary"
         data-clipboard-action="copy"
+        disableRipple
+        mat-raised-button
         [attr.data-clipboard-text]="ogm()?.numberFormat"
         (click)="copyOgmClickHandler()"
       >
-        <fa-icon [icon]="['fas', 'money-check']"></fa-icon>Kopieer mededeling
+        <fa-icon [icon]="['fas', 'money-check']" />Kopieer mededeling
       </button>
     }
   </div>
