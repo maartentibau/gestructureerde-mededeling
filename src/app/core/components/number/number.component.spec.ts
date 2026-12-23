@@ -1,4 +1,4 @@
-import { render } from '@testing-library/angular';
+import { render, type RenderResult } from '@testing-library/angular';
 
 import { NumberComponent } from './number.component';
 
@@ -42,12 +42,12 @@ describe('NumberComponent', () => {
   });
 });
 
-const setup = async (
+async function setup(
   { ogm, isValid }: { ogm?: string | null; isValid?: boolean | null } = {
     ogm: null,
     isValid: null,
   },
-) => {
+): Promise<RenderResult<NumberComponent> & { component: NumberComponent }> {
   const renderResult = await render(NumberComponent, {
     inputs: { ogm, isValid },
   });
@@ -56,4 +56,4 @@ const setup = async (
     ...renderResult,
     component: renderResult.fixture.componentInstance,
   };
-};
+}

@@ -1,13 +1,10 @@
-import { IconProp } from '@fortawesome/fontawesome-svg-core';
+import { type IconProp } from '@fortawesome/fontawesome-svg-core';
 
-export enum NavigationLabel {
-  Long = 'long',
-  Short = 'short',
-}
+export type NavigationLabel = 'long' | 'short';
 
 export type NavigationEntity = {
   path: string[];
-  label: { [NavigationLabel.Long]: string; [NavigationLabel.Short]: string };
+  label: Record<NavigationLabel, string>;
   icon: IconProp;
   title: string;
 };

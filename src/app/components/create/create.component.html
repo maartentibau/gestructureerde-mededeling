@@ -1,16 +1,16 @@
-<ogm-number [ogm]="ogm()?.numberFormat ?? null"></ogm-number>
+<ogm-number [ogm]="ogm()?.numberFormat ?? null" />
 
 <ogm-input
   placeholderMessage="vul een getal in van maximaal 10 cijfers"
   (ogmChange)="handleOgmChange($event)"
-></ogm-input>
+/>
 
 @if (ogm()) {
   <ogm-controls
-    [ogm]="ogm()"
     [copyNumber]="true"
     [copyOgm]="true"
+    [ogm]="ogm()"
     (copyNumberClick)="copyNumberClickHandler($event)"
     (copyOgmClick)="copyOgmClickHandler($event)"
-  ></ogm-controls>
+  />
 }

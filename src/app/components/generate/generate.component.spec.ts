@@ -1,31 +1,34 @@
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatSnackBar, type MatSnackBarConfig, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
-import { render } from '@testing-library/angular';
-import { DEFAULT_TITLE } from '../../core/core.constants';
-import { OgmData } from '../../core/ogm.model';
-import { OgmService } from '../../core/services/ogm.service';
+import { render, type RenderResult } from '@testing-library/angular';
+import { type MockInstance } from 'vitest';
 
+import { ControlsComponent } from '../../core/components/controls/controls.component';
+import { NumberComponent } from '../../core/components/number/number.component';
+import { DEFAULT_TITLE } from '../../core/core.constants';
+import { type OgmData } from '../../core/ogm.model';
+import { OgmService } from '../../core/services/ogm.service';
 import { GenerateComponent } from './generate.component';
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-number',
+  imports: [JsonPipe],
   template: `
     <div>{{ ogm() | json }}</div>
     <div>{{ isValid() | json }}</div>
   `,
 })
 class MockNumberComponent {
-  ogm = input<string | null>(null);
-  isValid = input<boolean | null>(null);
+  readonly ogm = input<string | null>(null);
+  readonly isValid = input<boolean | null>(null);
 }
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-controls',
+  imports: [JsonPipe],
   template: `
     <div>{{ refresh() | json }}</div>
     <div>{{ copyNumber() | json }}</div>
@@ -34,10 +37,10 @@ class MockNumberComponent {
   `,
 })
 class MockControlsComponent {
-  refresh = input<boolean>(false);
-  copyNumber = input<boolean>(false);
-  copyOgm = input<boolean>(false);
-  ogm = input<OgmData | null>(null);
+  readonly refresh = input<boolean>(false);
+  readonly copyNumber = input<boolean>(false);
+  readonly copyOgm = input<boolean>(false);
+  readonly ogm = input<OgmData | null>(null);
 }
 
 describe('GenerateComponent', () => {
@@ -47,6 +50,10 @@ describe('GenerateComponent', () => {
   let ogmService: OgmService;
   let titleService: Title;
 
+  let generate: MockInstance<OgmService['generate']>;
+  let format: MockInstance<OgmService['format']>;
+  let open: MockInstance<MatSnackBar['open']>;
+
   const number: string = '123456789012';
   const numberFormat: string = '+++123/4567/89012+++';
 
@@ -55,9 +62,9 @@ describe('GenerateComponent', () => {
   });
 
   beforeEach(() => {
-    vi.spyOn(ogmService, 'generate').mockReturnValueOnce(number);
-    vi.spyOn(ogmService, 'format').mockReturnValueOnce(numberFormat);
-    vi.spyOn(snackBar, 'open');
+    generate = vi.spyOn(ogmService, 'generate').mockReturnValueOnce(number);
+    format = vi.spyOn(ogmService, 'format').mockReturnValueOnce(numberFormat);
+    open = vi.spyOn(snackBar, 'open');
   });
 
   afterEach(() => {
@@ -83,26 +90,26 @@ describe('GenerateComponent', () => {
     it('set the correct HTML title', () => {
       // prepare
       const title: string = `${DEFAULT_TITLE} - Genereer een willekeurig gestructureerde mededeling`;
-      vi.spyOn(titleService, 'setTitle');
+      const setTitle = vi.spyOn(titleService, 'setTitle');
 
       // act
       TestBed.createComponent(GenerateComponent);
 
       // check
-      expect(titleService.setTitle).toHaveBeenCalledWith(title);
+      expect(setTitle).toHaveBeenCalledWith(title);
     });
   });
 
   describe('ngOnInit', () => {
     it('should call refresh method', () => {
       // prepare
-      vi.spyOn(component, 'refreshClickHandler');
+      const refreshClickHandler = vi.spyOn(component, 'refreshClickHandler');
 
       // act
       component.ngOnInit();
 
       // check
-      expect(component.refreshClickHandler).toHaveBeenCalled();
+      expect(refreshClickHandler).toHaveBeenCalled();
     });
   });
 
@@ -118,15 +125,17 @@ describe('GenerateComponent', () => {
       component.refreshClickHandler();
 
       // check
-      expect(ogmService.generate).toHaveBeenCalled();
-      expect(ogmService.format).toHaveBeenCalled();
+      expect(generate).toHaveBeenCalled();
+      expect(format).toHaveBeenCalled();
       expect(component.ogm()).toStrictEqual(expectedResult);
     });
   });
 
   describe('Copy number or OGM', () => {
+    let showSnackbarMessage: MockInstance<GenerateComponent['showSnackbarMessage']>;
+
     beforeEach(() => {
-      vi.spyOn(component, 'showSnackbarMessage');
+      showSnackbarMessage = vi.spyOn(component, 'showSnackbarMessage');
     });
 
     describe('copyNumberClickHandler', () => {
@@ -138,7 +147,7 @@ describe('GenerateComponent', () => {
         component.copyNumberClickHandler(message);
 
         // check
-        expect(component.showSnackbarMessage).toHaveBeenCalledWith(message);
+        expect(showSnackbarMessage).toHaveBeenCalledWith(message);
       });
     });
 
@@ -151,17 +160,17 @@ describe('GenerateComponent', () => {
         component.copyOgmClickHandler(message);
 
         // check
-        expect(component.showSnackbarMessage).toHaveBeenCalledWith(message);
+        expect(showSnackbarMessage).toHaveBeenCalledWith(message);
       });
     });
   });
 
   describe('showSnackbarMessage', () => {
-    const snackBarConfig: MatSnackBarConfig = {
+    const snackBarConfig = {
       panelClass: 'center-clipboard-text',
       verticalPosition: 'top',
       duration: 750,
-    };
+    } satisfies Partial<MatSnackBarConfig>;
 
     it('should call open when a message is provided', () => {
       // prepare
@@ -171,7 +180,7 @@ describe('GenerateComponent', () => {
       component.showSnackbarMessage(message);
 
       // check
-      expect(snackBar.open).toHaveBeenCalledWith(message, '', snackBarConfig);
+      expect(open).toHaveBeenCalledWith(message, '', snackBarConfig);
     });
 
     it('should NOT call open when no message is provided', () => {
@@ -182,14 +191,26 @@ describe('GenerateComponent', () => {
       component.showSnackbarMessage(message);
 
       // check
-      expect(snackBar.open).not.toHaveBeenCalled();
+      expect(open).not.toHaveBeenCalled();
     });
   });
 });
 
-const setup = async () => {
+async function setup(): Promise<
+  RenderResult<GenerateComponent> & {
+    component: GenerateComponent;
+    snackBar: MatSnackBar;
+    ogmService: OgmService;
+    titleService: Title;
+  }
+> {
   const renderResult = await render(GenerateComponent, {
-    componentImports: [MockNumberComponent, MockControlsComponent, AsyncPipe],
+    importOverrides: [
+      { replace: NumberComponent, with: MockNumberComponent },
+      { replace: ControlsComponent, with: MockControlsComponent },
+      // The module provides a real MatSnackBar to the component; drop it so the mock below is used.
+      { replace: MatSnackBarModule, with: [] },
+    ],
     providers: [{ provide: MatSnackBar, useValue: { open: vi.fn() } }],
   });
 
@@ -204,4 +225,4 @@ const setup = async () => {
     ogmService,
     titleService,
   };
-};
+}

@@ -1,15 +1,16 @@
 import { Breakpoints } from '@angular/cdk/layout';
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheckCircle, faCog, faStar } from '@fortawesome/free-solid-svg-icons';
-import { Observable } from 'rxjs';
+import { type Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+
 import { ScreenService } from '../../services/screen.service';
-import { MainNavigation, NavigationEntity, NavigationLabel } from './navigation.model';
+import { type MainNavigation, type NavigationEntity, type NavigationLabel } from './navigation.model';
 
 export const APP_NAVIGATION: NavigationEntity[] = [
   {
@@ -33,18 +34,10 @@ export const APP_NAVIGATION: NavigationEntity[] = [
 ];
 
 @Component({
-  imports: [
-    MatToolbarModule,
-    MatButtonModule,
-    AsyncPipe,
-    FontAwesomeModule,
-    MatButtonModule,
-    RouterLink,
-    RouterLinkActive,
-  ],
   selector: 'ogm-navigation',
+  imports: [MatToolbarModule, MatButtonModule, AsyncPipe, FontAwesomeModule, RouterLink, RouterLinkActive],
   templateUrl: './navigation.component.html',
-  styleUrls: ['./navigation.component.scss'],
+  styleUrl: './navigation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavigationComponent {
@@ -52,24 +45,25 @@ export class NavigationComponent {
   readonly isSmallScreen$: Observable<boolean>;
   readonly appTitle$: Observable<string>;
 
-  constructor(
-    private screenService: ScreenService,
-    private faIconLibrary: FaIconLibrary,
-  ) {
-    this.isSmallScreen$ = this.screenService
+  readonly #screenService: ScreenService = inject(ScreenService);
+  readonly #faIconLibrary: FaIconLibrary = inject(FaIconLibrary);
+
+  constructor() {
+    this.isSmallScreen$ = this.#screenService
       .observerBreakpoints()
       .pipe(
-        map((breakpoints: { [key: string]: boolean }) =>
-          Boolean(breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small]),
+        map(
+          (breakpoints: Partial<Record<string, boolean>>) =>
+            breakpoints[Breakpoints.XSmall] === true || breakpoints[Breakpoints.Small] === true,
         ),
       );
 
-    this.navigation$ = this.screenService.observerBreakpoints().pipe(
-      map((breakpoints: { [key: string]: boolean }) => {
+    this.navigation$ = this.#screenService.observerBreakpoints().pipe(
+      map((breakpoints: Record<string, boolean>) => {
         const labelSize: NavigationLabel =
           breakpoints[Breakpoints.XSmall] || breakpoints[Breakpoints.Small] || breakpoints[Breakpoints.Medium]
-            ? NavigationLabel.Short
-            : NavigationLabel.Long;
+            ? 'short'
+            : 'long';
 
         return APP_NAVIGATION.map((navigation: NavigationEntity) => ({
           ...navigation,
@@ -78,14 +72,14 @@ export class NavigationComponent {
       }),
     );
 
-    this.appTitle$ = this.screenService
+    this.appTitle$ = this.#screenService
       .observerBreakpoints()
       .pipe(
-        map((breakpoints: { [key: string]: boolean }) =>
+        map((breakpoints: Record<string, boolean>) =>
           breakpoints[Breakpoints.XSmall] ? 'OGM' : 'Gestructureerde Mededeling - OGM',
         ),
       );
 
-    this.faIconLibrary.addIcons(faCheckCircle, faCog, faStar);
+    this.#faIconLibrary.addIcons(faCheckCircle, faCog, faStar);
   }
 }
