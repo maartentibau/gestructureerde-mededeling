@@ -1,9 +1,13 @@
 <mat-toolbar>
   <mat-toolbar-row>
     <h1>
-      <a mat-button routerLink="/" title="Gestructureerde Mededeling" aria-label="Ga terug naar de homepage">{{
-        appTitle$ | async
-      }}</a>
+      <a
+        mat-button
+        routerLink="/"
+        title="Gestructureerde Mededeling"
+        aria-label="Ga terug naar de homepage"
+        >{{ appTitle$ | async }}</a
+      >
     </h1>
     <span class="flex-spacer"></span>
     <nav>
@@ -20,7 +24,11 @@
         }
       } @else {
         @for (item of navigation$ | async; track item; let i = $index) {
-          <a [attr.data-navigation-id]="i" mat-button routerLinkActive="mat-mdc-raised-button" [routerLink]="item.path"
+          <a
+            [attr.data-navigation-id]="i"
+            mat-button
+            routerLinkActive="mat-mdc-raised-button"
+            [routerLink]="item.path"
             ><fa-icon [icon]="item.icon"></fa-icon>{{ item.label }}</a
           >
         }

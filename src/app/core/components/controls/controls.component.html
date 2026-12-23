@@ -1,7 +1,14 @@
 @if (isSmallScreen$ | async) {
   <div class="controls">
     @if (refresh()) {
-      <button mat-fab disableRipple color="primary" type="button" title="Verniewen" (click)="refreshClickHandler()">
+      <button
+        mat-fab
+        disableRipple
+        color="primary"
+        type="button"
+        title="Verniewen"
+        (click)="refreshClickHandler()"
+      >
         <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
       </button>
     }
@@ -39,7 +46,12 @@
 } @else {
   <div class="controls large">
     @if (refresh()) {
-      <button mat-raised-button disableRipple color="primary" (click)="refreshClickHandler()">
+      <button
+        mat-raised-button
+        disableRipple
+        color="primary"
+        (click)="refreshClickHandler()"
+      >
         <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>Vernieuwen
       </button>
     }
