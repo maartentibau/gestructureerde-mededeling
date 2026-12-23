@@ -1,45 +1,48 @@
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
-import { render } from '@testing-library/angular';
-import { Ogm } from '../../core/components/input/input.component';
-import { DEFAULT_TITLE } from '../../core/core.constants';
-import { OgmData } from '../../core/ogm.model';
-import { OGM_EMPTY } from '../../core/services/ogm.service';
+import { render, type RenderResult } from '@testing-library/angular';
+import { type MockInstance } from 'vitest';
 
+import { ControlsComponent } from '../../core/components/controls/controls.component';
+import { InputComponent, type Ogm } from '../../core/components/input/input.component';
+import { NumberComponent } from '../../core/components/number/number.component';
+import { DEFAULT_TITLE } from '../../core/core.constants';
+import { type OgmData } from '../../core/ogm.model';
+import { OGM_EMPTY } from '../../core/services/ogm.service';
 import { CreateComponent } from './create.component';
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-number',
+  imports: [JsonPipe],
   template: `
     <div>{{ ogm() | json }}</div>
     <div>{{ isValid() | json }}</div>
   `,
 })
 class MockNumberComponent {
-  ogm = input<string | null>(null);
-  isValid = input<boolean | null>(null);
+  readonly ogm = input<string | null>(null);
+  readonly isValid = input<boolean | null>(null);
 }
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-input',
+  imports: [JsonPipe],
   template: `
     <div>{{ validate() | json }}</div>
     <div>{{ placeholderMessage() | json }}</div>
   `,
 })
 class MockInputComponent {
-  validate = input<boolean>(false);
-  placeholderMessage = input<string>('');
+  readonly validate = input<boolean>(false);
+  readonly placeholderMessage = input<string>('');
 }
 
 @Component({
-  imports: [JsonPipe],
   selector: 'ogm-controls',
+  imports: [JsonPipe],
   template: `
     <div>{{ refresh() | json }}</div>
     <div>{{ copyNumber() | json }}</div>
@@ -48,10 +51,10 @@ class MockInputComponent {
   `,
 })
 class MockControlsComponent {
-  refresh = input<boolean>(false);
-  copyNumber = input<boolean>(false);
-  copyOgm = input<boolean>(false);
-  ogm = input<OgmData | null>(null);
+  readonly refresh = input<boolean>(false);
+  readonly copyNumber = input<boolean>(false);
+  readonly copyOgm = input<boolean>(false);
+  readonly ogm = input<OgmData | null>(null);
 }
 
 describe('CreateComponent', () => {
@@ -81,20 +84,20 @@ describe('CreateComponent', () => {
     it('set the correct HTML title', () => {
       // prepare
       const title: string = `${DEFAULT_TITLE} - Zelf een gestructureerde mededeling maken`;
-      vi.spyOn(titleService, 'setTitle');
+      const setTitle = vi.spyOn(titleService, 'setTitle');
 
       // act
       TestBed.createComponent(CreateComponent);
 
       // check
-      expect(titleService.setTitle).toHaveBeenCalledWith(title);
+      expect(setTitle).toHaveBeenCalledWith(title);
     });
   });
 
   describe('ogmInputChangeHandler', () => {
     it('should set ogm value to undefined and call next on ogm$ stream with init numberFormat', () => {
       // prepare
-      vi.spyOn(component.ogm, 'set');
+      const setOgm = vi.spyOn(component.ogm, 'set');
 
       const ogmInputChange: Ogm = { ogm: OGM_EMPTY, isValid: null };
 
@@ -102,13 +105,13 @@ describe('CreateComponent', () => {
       component.handleOgmChange(ogmInputChange);
 
       // check
-      expect(component.ogm.set).toHaveBeenCalledWith({ number: null, numberFormat: OGM_EMPTY });
+      expect(setOgm).toHaveBeenCalledWith({ number: null, numberFormat: OGM_EMPTY });
     });
 
     it('should set ogm with the correct data and call next on ogm$ stream with the numberFormat', () => {
       // prepare
       const ogm: OgmData = { number: '120000000002', numberFormat: '+++120/0000/00002+++' };
-      vi.spyOn(component.ogm, 'set');
+      const setOgm = vi.spyOn(component.ogm, 'set');
 
       const ogmInputChange: Ogm = { ogm: ogm.numberFormat, isValid: true };
 
@@ -116,7 +119,7 @@ describe('CreateComponent', () => {
       component.handleOgmChange(ogmInputChange);
 
       // check
-      expect(component.ogm.set).toHaveBeenCalledWith({
+      expect(setOgm).toHaveBeenCalledWith({
         number: '120000000002',
         numberFormat: '+++120/0000/00002+++',
       });
@@ -124,8 +127,10 @@ describe('CreateComponent', () => {
   });
 
   describe('Copy number or OGM', () => {
+    let showSnackbarMessage: MockInstance<CreateComponent['showSnackbarMessage']>;
+
     beforeEach(() => {
-      vi.spyOn(component, 'showSnackbarMessage');
+      showSnackbarMessage = vi.spyOn(component, 'showSnackbarMessage');
     });
 
     describe('copyNumberClickHandler', () => {
@@ -137,7 +142,7 @@ describe('CreateComponent', () => {
         component.copyNumberClickHandler(message);
 
         // check
-        expect(component.showSnackbarMessage).toHaveBeenCalledWith(message);
+        expect(showSnackbarMessage).toHaveBeenCalledWith(message);
       });
     });
 
@@ -150,15 +155,21 @@ describe('CreateComponent', () => {
         component.copyOgmClickHandler(message);
 
         // check
-        expect(component.showSnackbarMessage).toHaveBeenCalledWith(message);
+        expect(showSnackbarMessage).toHaveBeenCalledWith(message);
       });
     });
   });
 });
 
-const setup = async () => {
+async function setup(): Promise<RenderResult<CreateComponent> & { component: CreateComponent; titleService: Title }> {
   const renderResult = await render(CreateComponent, {
-    componentImports: [MockNumberComponent, MockInputComponent, MockControlsComponent, AsyncPipe],
+    importOverrides: [
+      { replace: NumberComponent, with: MockNumberComponent },
+      { replace: InputComponent, with: MockInputComponent },
+      { replace: ControlsComponent, with: MockControlsComponent },
+      // The module provides a real MatSnackBar to the component; drop it so the mock below is used.
+      { replace: MatSnackBarModule, with: [] },
+    ],
     providers: [{ provide: MatSnackBar, useValue: { open: vi.fn() } }],
   });
 
@@ -169,4 +180,4 @@ const setup = async () => {
     component: renderResult.fixture.componentInstance,
     titleService,
   };
-};
+}

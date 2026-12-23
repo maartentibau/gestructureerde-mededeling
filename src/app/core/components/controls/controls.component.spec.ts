@@ -1,21 +1,20 @@
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatButtonModule } from '@angular/material/button';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { render } from '@testing-library/angular';
-import { ScreenService } from '../../services/screen.service';
+import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { render, type RenderResult } from '@testing-library/angular';
 
+import { ScreenService } from '../../services/screen.service';
 import { ControlsComponent } from './controls.component';
 
 @Component({
-  imports: [JsonPipe],
   selector: 'fa-icon',
+  imports: [JsonPipe],
   template: ` <div>{{ icon() | json }}</div> `,
 })
 class MockFaIconComponent {
-  icon = input<string | string[] | undefined>();
+  readonly icon = input<string | string[] | undefined>();
 }
 
 describe('ControlsComponent', () => {
@@ -40,29 +39,80 @@ describe('ControlsComponent', () => {
     });
   });
 
+  describe('buttons', () => {
+    it('should have no buttons when no input is set', () => {
+      expect(component.buttons()).toEqual([]);
+    });
+
+    it('should list the enabled buttons in a fixed order', () => {
+      // prepare
+      fixture.componentRef.setInput('copyOgm', true);
+      fixture.componentRef.setInput('refresh', true);
+      fixture.componentRef.setInput('copyNumber', true);
+
+      // check
+      expect(component.buttons().map(({ id }) => id)).toEqual(['refresh', 'copy-number', 'copy-ogm']);
+    });
+
+    it('should give only the copy buttons the clipboard text of the ogm', () => {
+      // prepare
+      fixture.componentRef.setInput('refresh', true);
+      fixture.componentRef.setInput('copyNumber', true);
+      fixture.componentRef.setInput('copyOgm', true);
+      fixture.componentRef.setInput('ogm', { number: '123456789002', numberFormat: '+++123/4567/89002+++' });
+
+      // check
+      expect(component.buttons().map(({ copy, clipboardText }) => ({ copy, clipboardText }))).toEqual([
+        { copy: false, clipboardText: null },
+        { copy: true, clipboardText: '123456789002' },
+        { copy: true, clipboardText: '+++123/4567/89002+++' },
+      ]);
+    });
+
+    it('should call the matching handler when a button is clicked', () => {
+      // prepare
+      fixture.componentRef.setInput('refresh', true);
+      fixture.componentRef.setInput('copyNumber', true);
+      fixture.componentRef.setInput('copyOgm', true);
+      const refreshEmit = vi.spyOn(component.refreshClick, 'emit');
+      const copyNumberEmit = vi.spyOn(component.copyNumberClick, 'emit');
+      const copyOgmEmit = vi.spyOn(component.copyOgmClick, 'emit');
+
+      // act
+      component.buttons().forEach((button) => {
+        button.click();
+      });
+
+      // check
+      expect(refreshEmit).toHaveBeenCalledOnce();
+      expect(copyNumberEmit).toHaveBeenCalledWith('Nummer gekopieerd naar klembord');
+      expect(copyOgmEmit).toHaveBeenCalledWith('Mededeling gekopieerd naar klembord');
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should call destroy method', () => {
       // prepare
-      vi.spyOn(component.clipboard, 'destroy');
+      const destroy = vi.spyOn(component.clipboard, 'destroy');
 
       // act
       component.ngOnDestroy();
 
       // check
-      expect(component.clipboard.destroy).toHaveBeenCalled();
+      expect(destroy).toHaveBeenCalled();
     });
   });
 
   describe('refreshClickHandler', () => {
     it('should emit refreshClick', () => {
       // prepare
-      vi.spyOn(component.refreshClick, 'emit');
+      const emit = vi.spyOn(component.refreshClick, 'emit');
 
       // act
       component.refreshClickHandler();
 
       // check
-      expect(component.refreshClick.emit).toHaveBeenCalled();
+      expect(emit).toHaveBeenCalled();
     });
   });
 
@@ -70,13 +120,13 @@ describe('ControlsComponent', () => {
     it('should emit refreshClick', () => {
       // prepare
       const message: string = 'Nummer gekopieerd naar klembord';
-      vi.spyOn(component.copyNumberClick, 'emit');
+      const emit = vi.spyOn(component.copyNumberClick, 'emit');
 
       // act
       component.copyNumberClickHandler();
 
       // check
-      expect(component.copyNumberClick.emit).toHaveBeenCalledWith(message);
+      expect(emit).toHaveBeenCalledWith(message);
     });
   });
 
@@ -84,22 +134,24 @@ describe('ControlsComponent', () => {
     it('should emit refreshClick', () => {
       // prepare
       const message: string = 'Mededeling gekopieerd naar klembord';
-      vi.spyOn(component.copyOgmClick, 'emit');
+      const emit = vi.spyOn(component.copyOgmClick, 'emit');
 
       // act
       component.copyOgmClickHandler();
 
       // check
-      expect(component.copyOgmClick.emit).toHaveBeenCalledWith(message);
+      expect(emit).toHaveBeenCalledWith(message);
     });
   });
 });
 
-const setup = async () => {
+async function setup(): Promise<
+  RenderResult<ControlsComponent> & { component: ControlsComponent; titleService: Title }
+> {
   const renderResult = await render(ControlsComponent, {
-    componentImports: [AsyncPipe, MatButtonModule, MockFaIconComponent],
+    importOverrides: [{ replace: FontAwesomeModule, with: MockFaIconComponent }],
     providers: [
-      { provide: ScreenService, useValue: { observerBreakpoints: () => ({ pipe: vi.fn() }) } },
+      { provide: ScreenService, useValue: { observerBreakpoints: (): unknown => ({ pipe: vi.fn() }) } },
       { provide: FaIconLibrary, useValue: { addIcons: vi.fn() } },
     ],
   });
@@ -111,4 +163,4 @@ const setup = async () => {
     component: renderResult.fixture.componentInstance,
     titleService,
   };
-};
+}

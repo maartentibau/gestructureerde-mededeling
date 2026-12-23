@@ -1,23 +1,24 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
+
 import { ControlsComponent } from '../../core/components/controls/controls.component';
 import { NumberComponent } from '../../core/components/number/number.component';
 import { DEFAULT_TITLE } from '../../core/core.constants';
-import { OgmData } from '../../core/ogm.model';
+import { type OgmData } from '../../core/ogm.model';
 import { OgmService } from '../../core/services/ogm.service';
 
 @Component({
-  imports: [NumberComponent, ControlsComponent, MatSnackBarModule],
   selector: 'ogm-generate',
+  imports: [NumberComponent, ControlsComponent, MatSnackBarModule],
   templateUrl: './generate.component.html',
-  styleUrls: ['./generate.component.scss'],
+  styleUrl: './generate.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GenerateComponent implements OnInit {
-  #ogmService: OgmService = inject(OgmService);
-  #snackBar: MatSnackBar = inject(MatSnackBar);
-  #title: Title = inject(Title);
+  readonly #ogmService: OgmService = inject(OgmService);
+  readonly #snackBar: MatSnackBar = inject(MatSnackBar);
+  readonly #title: Title = inject(Title);
 
   readonly ogm = signal<OgmData | null>(null);
 
@@ -25,27 +26,27 @@ export class GenerateComponent implements OnInit {
     this.#title.setTitle(`${DEFAULT_TITLE} - Genereer een willekeurig gestructureerde mededeling`);
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.refreshClickHandler();
   }
 
-  refreshClickHandler() {
+  refreshClickHandler(): void {
     const ogmNumber = this.#ogmService.generate();
     const ogmNumberFormat = this.#ogmService.format(ogmNumber);
 
     this.ogm.set({ number: ogmNumber, numberFormat: ogmNumberFormat });
   }
 
-  copyNumberClickHandler(message: string) {
+  copyNumberClickHandler(message: string): void {
     this.showSnackbarMessage(message);
   }
 
-  copyOgmClickHandler(message: string) {
+  copyOgmClickHandler(message: string): void {
     this.showSnackbarMessage(message);
   }
 
-  showSnackbarMessage(message?: string) {
-    if (message) {
+  showSnackbarMessage(message?: string): void {
+    if (message !== undefined && message !== '') {
       this.#snackBar.open(message, '', {
         panelClass: 'center-clipboard-text',
         verticalPosition: 'top',
